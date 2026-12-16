@@ -1,0 +1,61 @@
+{
+  "name": "_example",
+  "created": "2026-12-15",
+  "platform": "instagram",
+  "status": "planning",
+  "summary": "Invented example: a climber finally sends a route after three weeks on one move.",
+  "clips": [
+    {
+      "file": "clips/IMG_4012.MOV",
+      "original": "/Users/someone/Movies/climbing/IMG_4012.MOV",
+      "duration": 42.3,
+      "size": 187654321,
+      "fps": 30.0,
+      "width": 1080,
+      "height": 1920,
+      "shot": "2026-11-02T18:41:07Z",
+      "about": "Talking to camera at the gym, explains the foot change that fixed the crux.",
+      "tags": ["talking", "climbing", "gym", "explainer"],
+      "transcript": "transcripts/IMG_4012.json"
+    },
+    {
+      "file": "clips/IMG_4019.MOV",
+      "original": "/Users/someone/Movies/climbing/IMG_4019.MOV",
+      "duration": 18.9,
+      "size": 80123456,
+      "fps": 60.0,
+      "width": 1080,
+      "height": 1920,
+      "shot": "2026-11-02T19:05:52Z",
+      "about": "Wide shot of the full climb ending in the top-out; friend cheering off camera.",
+      "tags": ["action", "climbing", "top-out", "wide"],
+      "transcript": "transcripts/IMG_4019.json"
+    }
+  ],
+  "broll": [
+    {
+      "file": "broll/route-day-one.jpg",
+      "kind": "photo",
+      "about": "The route on the first day, chalk marks on the crux hold.",
+      "tags": ["climbing", "route", "photo"],
+      "source": "user",
+      "license": "user's own",
+      "credit": ""
+    },
+    {
+      "file": "broll/gym-wall-wide.mp4",
+      "kind": "video",
+      "duration": 6.0,
+      "about": "Slow pan across a busy climbing gym wall.",
+      "tags": ["climbing", "gym", "establishing"],
+      "source": "https://www.pexels.com/video/000000/",
+      "license": "Pexels License",
+      "credit": "Video by Example Person on Pexels"
+    }
+  ],
+  "music": {"track": "music/tracks/carefree.mp3", "credit": "\"Carefree\" Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 https://creativecommons.org/licenses/by/4.0/"},
+  "sfx": ["sfx/thud.ogg", "sfx/scratch-stop.ogg"],
+  "renders": [
+    {"file": "renders/climbing-v1.mp4", "date": "2026-12-15", "note": "First full cut, approved outline v2."}
+  ]
+}

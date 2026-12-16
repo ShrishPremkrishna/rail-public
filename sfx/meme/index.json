@@ -1,0 +1,5520 @@
+{
+ "note": "Catalog for the meme-sfx pack (python3 tools/setup.py meme-sfx --accept-rights). Audio is never committed: user uploads from myinstants.com, many clipped from copyrighted shows, songs and games. Installed clips are edge-trimmed and at -16 LUFS, true peak -1.5 dB. bed: over 10 s, a music bed rather than a stinger. duration is the source length before trimming.",
+ "sounds": [
+  {
+   "id": "6-7-six-seven",
+   "file": "6-7-six-seven.mp3",
+   "title": "\"6 7\" (six seven)",
+   "use": "Gen-alpha meme",
+   "when": [
+    "67",
+    "brainrot",
+    "gen-alpha",
+    "tiktok"
+   ],
+   "duration": 1.944,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/67-71609/",
+   "url": "https://www.myinstants.com/media/sounds/67_SQlv2Xv.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "67-on-a-merry-rizzmass",
+   "file": "67-on-a-merry-rizzmass.mp3",
+   "title": "67 on a merry rizzmass!!!",
+   "use": "Chaotic meme music",
+   "when": [
+    "chaos-music"
+   ],
+   "duration": 8.11,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/67-on-a-merry-rizzmass-19626/",
+   "url": "https://www.myinstants.com/media/sounds/67-on-a-merry-rizzmass.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "999-social-credit-siren",
+   "file": "999-social-credit-siren.mp3",
+   "title": "-999 Social Credit Siren",
+   "use": "Suspense or danger",
+   "when": [
+    "suspense"
+   ],
+   "duration": 5.82,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/999-social-credit-siren-82729/",
+   "url": "https://www.myinstants.com/media/sounds/999-social-credit-siren.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "a-few-moments-later-spongebob",
+   "file": "a-few-moments-later-spongebob.mp3",
+   "title": "\"A few moments later\" (SpongeBob)",
+   "use": "Time jump card",
+   "when": [
+    "narrator",
+    "spongebob",
+    "time-skip",
+    "transition"
+   ],
+   "duration": 2.016,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/a-few-moments-later-sponge-bob-sfx-fun-80331/",
+   "url": "https://www.myinstants.com/media/sounds/a-few-moments-later-sponge-bob-sfx-fun.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "a-syok",
+   "file": "a-syok.mp3",
+   "title": "A syok",
+   "use": "Shocked reaction",
+   "when": [
+    "shock"
+   ],
+   "duration": 1.2,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/a-syok-99148/",
+   "url": "https://www.myinstants.com/media/sounds/a-syok.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "aaaaaaaa-bird",
+   "file": "aaaaaaaa-bird.mp3",
+   "title": "AAAAAAAA bird",
+   "use": "Scream",
+   "when": [
+    "scream"
+   ],
+   "duration": 5.73,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/aaaaaaaa-bird-48893/",
+   "url": "https://www.myinstants.com/media/sounds/aaaaaaaa-bird.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "aaaaaaaaaaaaaaaaaaaa-lutador",
+   "file": "aaaaaaaaaaaaaaaaaaaa-lutador.mp3",
+   "title": "AAAAAAAAAAAAAAAAAAAA é lutador",
+   "use": "Shocked reaction, scream",
+   "when": [
+    "shock",
+    "scream"
+   ],
+   "duration": 6.4,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/aaaaaaaaaaaaaaaaaaaa-e-lutador-57357/",
+   "url": "https://www.myinstants.com/media/sounds/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-e-lutador.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "aayein-meme",
+   "file": "aayein-meme.mp3",
+   "title": "Aayein Meme",
+   "use": "Confusion",
+   "when": [
+    "confused"
+   ],
+   "duration": 0.6,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/aayein-meme-98363/",
+   "url": "https://www.myinstants.com/media/sounds/aayein-meme.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "ack",
+   "file": "ack.mp3",
+   "title": "\"ACK\"",
+   "use": "Cringe hit",
+   "when": [
+    "ack",
+    "choke",
+    "cringe",
+    "short",
+    "reaction"
+   ],
+   "duration": 5.016,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/ack-87763/",
+   "url": "https://www.myinstants.com/media/sounds/ack.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "amanul",
+   "file": "amanul.mp3",
+   "title": "amanul",
+   "use": "Spoken meme \"amanul\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 2.55,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/amanul-43094/",
+   "url": "https://www.myinstants.com/media/sounds/amanul.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "america-kya-kehta-tha",
+   "file": "america-kya-kehta-tha.mp3",
+   "title": "America kya kehta tha",
+   "use": "Spoken meme \"America kya kehta tha\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 6.06,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/america-kya-kehta-tha-56988/",
+   "url": "https://www.myinstants.com/media/sounds/america-kya-kehta-tha.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "among-us-emergency-meeting",
+   "file": "among-us-emergency-meeting.mp3",
+   "title": "Among Us emergency meeting",
+   "use": "Call everyone out",
+   "when": [
+    "alarm",
+    "among-us",
+    "emergency",
+    "meeting"
+   ],
+   "duration": 4.249,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/among-us-emergency-meeting-5844/",
+   "url": "https://www.myinstants.com/media/sounds/emergency-meeting-sound-among-us.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "among-us-kill",
+   "file": "among-us-kill.mp3",
+   "title": "Among Us kill",
+   "use": "Betrayal",
+   "when": [
+    "among-us",
+    "impostor",
+    "kill",
+    "stab"
+   ],
+   "duration": 1.149,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/imposter-kill-among-us-22684/",
+   "url": "https://www.myinstants.com/media/sounds/stationary-kill_gDwMUvN.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "among-us-role-reveal-sound",
+   "file": "among-us-role-reveal-sound.mp3",
+   "title": "Among Us role reveal sound",
+   "use": "Reveal",
+   "when": [
+    "reveal"
+   ],
+   "duration": 3.95,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/among-us-role-reveal-sound-34956/",
+   "url": "https://www.myinstants.com/media/sounds/among-us-role-reveal-sound.mp3",
+   "rights": "Likely copyrighted: Among Us"
+  },
+  {
+   "id": "and-his-name-is-john-cena",
+   "file": "and-his-name-is-john-cena.mp3",
+   "title": "\"And his name is John Cena\"",
+   "use": "Surprise entrance",
+   "when": [
+    "entrance",
+    "hype",
+    "john-cena",
+    "wwe"
+   ],
+   "duration": 7.105,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/his-name-is-john-cena/",
+   "url": "https://www.myinstants.com/media/sounds/and-his-name-is-john-cena-1_3.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "anime-ahh",
+   "file": "anime-ahh.mp3",
+   "title": "Anime \"ahh\"",
+   "use": "Awkward or suggestive moment",
+   "when": [
+    "anime",
+    "awkward",
+    "cringe",
+    "moan",
+    "reaction"
+   ],
+   "duration": 0.836,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/anime-ahh-73606/",
+   "url": "https://www.myinstants.com/media/sounds/anime-ahh.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "anime-ahh-extended-version",
+   "file": "anime-ahh-extended-version.mp3",
+   "title": "Anime ahh extended version",
+   "use": "Chaotic meme music",
+   "when": [
+    "chaos-music"
+   ],
+   "duration": 11.56,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/anime-ahh-extended-version-16007/",
+   "url": "https://www.myinstants.com/media/sounds/anime-ahh-extended-version.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "anime-wow",
+   "file": "anime-wow.mp3",
+   "title": "Anime \"wow\"",
+   "use": "Impressed reaction",
+   "when": [
+    "amazed",
+    "anime",
+    "cute",
+    "wow",
+    "reaction"
+   ],
+   "duration": 4.18,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/anime-wow/",
+   "url": "https://www.myinstants.com/media/sounds/anime-wow-sound-effect.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "another-one-dj-khaled",
+   "file": "another-one-dj-khaled.mp3",
+   "title": "\"Another one\" (DJ Khaled)",
+   "use": "Repeated thing",
+   "when": [
+    "another-one",
+    "dj-khaled",
+    "repeat",
+    "voice"
+   ],
+   "duration": 0.828,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/another-one-dj-khaled-91253/",
+   "url": "https://www.myinstants.com/media/sounds/another-one_dPvHt2Z.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "are-baap-re-yaad-aya",
+   "file": "are-baap-re-yaad-aya.mp3",
+   "title": "Are baap re yaad aya",
+   "use": "Shocked reaction",
+   "when": [
+    "shock"
+   ],
+   "duration": 1.67,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/are-baap-re-yaad-aya-20126/",
+   "url": "https://www.myinstants.com/media/sounds/are-baap-re-yaad-aya.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "arrogante-neymar",
+   "file": "arrogante-neymar.mp3",
+   "title": "Arrogante Neymar",
+   "use": "Win or hype",
+   "when": [
+    "victory"
+   ],
+   "duration": 4.8,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/arrogante-neymar-13258/",
+   "url": "https://www.myinstants.com/media/sounds/arrogante-neymar.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "asian-meme-huh",
+   "file": "asian-meme-huh.mp3",
+   "title": "asian meme huh?",
+   "use": "Confusion",
+   "when": [
+    "confused"
+   ],
+   "duration": 0.6,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/asian-meme-huh-49043/",
+   "url": "https://www.myinstants.com/media/sounds/huh_37bAoRo.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "attention-customers-indian-guy",
+   "file": "attention-customers-indian-guy.mp3",
+   "title": "Attention customers indian guy",
+   "use": "Spoken meme \"Attention customers indian guy\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 22.88,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/attention-customers-indian-guy-37932/",
+   "url": "https://www.myinstants.com/media/sounds/attention-customers-indian-guy.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "audience-aww",
+   "file": "audience-aww.mp3",
+   "title": "Audience \"aww\"",
+   "use": "Cute moment",
+   "when": [
+    "audience",
+    "aww",
+    "cute",
+    "sympathy",
+    "reaction"
+   ],
+   "duration": 2.978,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/aww/",
+   "url": "https://www.myinstants.com/media/sounds/studio-audience-awwww-sound-fx.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "aura-of-letter-t",
+   "file": "aura-of-letter-t.mp3",
+   "title": "aura of letter t",
+   "use": "Chaotic meme music",
+   "when": [
+    "chaos-music"
+   ],
+   "duration": 18.37,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/aura-of-letter-t-25959/",
+   "url": "https://www.myinstants.com/media/sounds/aura-of-letter-t.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "auughhh",
+   "file": "auughhh.mp3",
+   "title": "AUUGHHH",
+   "use": "Shocked reaction, scream",
+   "when": [
+    "shock",
+    "scream"
+   ],
+   "duration": 9.44,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/auughhh-79002/",
+   "url": "https://www.myinstants.com/media/sounds/auughhh.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "awkward-moment",
+   "file": "awkward-moment.mp3",
+   "title": "Awkward Moment",
+   "use": "Awkward silence",
+   "when": [
+    "awkward-silence"
+   ],
+   "duration": 1.37,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/awkward-moment-64361/",
+   "url": "https://www.myinstants.com/media/sounds/awkward-moment.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "awkward-silence-crickets-chirping-meme",
+   "file": "awkward-silence-crickets-chirping-meme.mp3",
+   "title": "Awkward silence crickets chirping meme",
+   "use": "Awkward silence",
+   "when": [
+    "awkward-silence"
+   ],
+   "duration": 3.92,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/awkward-silence-crickets-chirping-meme-64000/",
+   "url": "https://www.myinstants.com/media/sounds/awkward-silence-crickets-chirping-meme.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "aww-so-cute-ishowspeed",
+   "file": "aww-so-cute-ishowspeed.mp3",
+   "title": "aww so cute ishowspeed",
+   "use": "Cute moment",
+   "when": [
+    "cute"
+   ],
+   "duration": 3.8,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/aww-so-cute-ishowspeed-27771/",
+   "url": "https://www.myinstants.com/media/sounds/aww-so-cute-ishowspeed.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "ayooogima",
+   "file": "ayooogima.mp3",
+   "title": "Ayooogima",
+   "use": "Spoken meme \"Ayooogima\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 7.9,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/ayooogima-91567/",
+   "url": "https://www.myinstants.com/media/sounds/ayooogima.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "ayyy-ayyy-ayyy-scream",
+   "file": "ayyy-ayyy-ayyy-scream.mp3",
+   "title": "Ayyy ayyy ayyy scream",
+   "use": "Scream",
+   "when": [
+    "scream"
+   ],
+   "duration": 17.19,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/ayyy-ayyy-ayyy-scream-30969/",
+   "url": "https://www.myinstants.com/media/sounds/ayyy-ayyy-ayyy-scream.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "baby-laugh-phonk-jersey",
+   "file": "baby-laugh-phonk-jersey.mp3",
+   "title": "Baby laugh phonk jersey",
+   "use": "Spoken meme \"Baby laugh phonk jersey\"; pick by name (laughing at something, chaotic meme music)",
+   "when": [
+    "laugh",
+    "chaos-music",
+    "speech-meme"
+   ],
+   "duration": 15.03,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/baby-laugh-phonk-jersey-92466/",
+   "url": "https://www.myinstants.com/media/sounds/baby-laugh-phonk-jersey.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "baby-laughing-meme",
+   "file": "baby-laughing-meme.mp3",
+   "title": "baby laughing meme",
+   "use": "Laughing at something",
+   "when": [
+    "laugh"
+   ],
+   "duration": 5.99,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/baby-laughing-meme-56428/",
+   "url": "https://www.myinstants.com/media/sounds/baby-laughing-meme.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "bad-to-the-bone-meme",
+   "file": "bad-to-the-bone-meme.mp3",
+   "title": "Bad to the Bone Meme",
+   "use": "Spoken meme \"Bad to the Bone Meme\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 2.52,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/bad-to-the-bone-meme-22189/",
+   "url": "https://www.myinstants.com/media/sounds/bad-to-the-bone-meme.mp3",
+   "rights": "Likely copyrighted: George Thorogood 'Bad to the Bone'"
+  },
+  {
+   "id": "bark-fart",
+   "file": "bark-fart.mp3",
+   "title": "bark&fart",
+   "use": "Fail or letdown, gross-out beat",
+   "when": [
+    "fail",
+    "fart"
+   ],
+   "duration": 0.75,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/bark-fart-38489/",
+   "url": "https://www.myinstants.com/media/sounds/bark-fart_XRsy1HE.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "best-meme-ringtone-in-history-free-download",
+   "file": "best-meme-ringtone-in-history-free-download.mp3",
+   "title": "best meme ringtone in history, free download.",
+   "use": "Spoken meme \"best meme ringtone in history, free download.\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 9.66,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/best-meme-ringtone-in-history-free-download-93642/",
+   "url": "https://www.myinstants.com/media/sounds/best-meme-ringtone-in-history-free-download.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "beta-rok-re-meme",
+   "file": "beta-rok-re-meme.mp3",
+   "title": "Beta Rok Re Meme",
+   "use": "Spoken meme \"Beta Rok Re Meme\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 5.87,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/beta-rok-re-meme-70895/",
+   "url": "https://www.myinstants.com/media/sounds/beta-rok-re-meme.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "bing-bing-bing",
+   "file": "bing-bing-bing.mp3",
+   "title": "bing bing bing",
+   "use": "Hard cut",
+   "when": [
+    "transition"
+   ],
+   "duration": 0.96,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/bing-bing-bing-41584/",
+   "url": "https://www.myinstants.com/media/sounds/bing-bing-bing.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "bom-dia-a-todos-e-todes-meme",
+   "file": "bom-dia-a-todos-e-todes-meme.mp3",
+   "title": "Bom dia a todos e todes *Meme*",
+   "use": "Spoken meme \"Bom dia a todos e todes *Meme*\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 66.18,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/bom-dia-a-todos-e-todes-meme-63851/",
+   "url": "https://www.myinstants.com/media/sounds/bom-dia-a-todos-e-todes-meme.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "bombastic-side-eye",
+   "file": "bombastic-side-eye.mp3",
+   "title": "\"Bombastic side eye\"",
+   "use": "Judging look",
+   "when": [
+    "judging",
+    "side-eye",
+    "suspicious",
+    "tiktok"
+   ],
+   "duration": 6.408,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/bombastic-side-eye-38238/",
+   "url": "https://www.myinstants.com/media/sounds/bombastic-side-eye.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "bone-crack-meme",
+   "file": "bone-crack-meme.mp3",
+   "title": "Bone crack meme",
+   "use": "Hit or slam",
+   "when": [
+    "impact"
+   ],
+   "duration": 0.78,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/bone-crack-meme-29466/",
+   "url": "https://www.myinstants.com/media/sounds/bone-crack-meme.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "bongo-run-sfx",
+   "file": "bongo-run-sfx.mp3",
+   "title": "Bongo Run (SFX)",
+   "use": "Hard cut, walking or running gag",
+   "when": [
+    "transition",
+    "cartoon-walk"
+   ],
+   "duration": 1.66,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/bongo-run-sfx-43340/",
+   "url": "https://www.myinstants.com/media/sounds/bongo-run-sfx.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "bonk-meme",
+   "file": "bonk-meme.mp3",
+   "title": "bonk meme",
+   "use": "Hit or slam",
+   "when": [
+    "impact"
+   ],
+   "duration": 0.38,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/bonk-meme-44034/",
+   "url": "https://www.myinstants.com/media/sounds/bonk-meme.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "boom-headshot",
+   "file": "boom-headshot.mp3",
+   "title": "\"Boom! Headshot!\"",
+   "use": "Nailed it",
+   "when": [
+    "boom",
+    "gaming",
+    "headshot",
+    "nailed-it"
+   ],
+   "duration": 1.332,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/boom-headshot/",
+   "url": "https://www.myinstants.com/media/sounds/boomheadshot.swf.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "borat-very-nice",
+   "file": "borat-very-nice.mp3",
+   "title": "Borat \"very nice\"",
+   "use": "Approval",
+   "when": [
+    "approval",
+    "borat",
+    "very-nice",
+    "voice",
+    "reaction"
+   ],
+   "duration": 7.21,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/borat-its-a-very-nice/",
+   "url": "https://www.myinstants.com/media/sounds/its-a-very-nice.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "botao-do-whatsapp",
+   "file": "botao-do-whatsapp.mp3",
+   "title": "botao do whatsapp",
+   "use": "Message or alert",
+   "when": [
+    "notification"
+   ],
+   "duration": 1.58,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/botao-do-whatsapp-97196/",
+   "url": "https://www.myinstants.com/media/sounds/botao-do-whatsapp.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "bruh-sound-effect",
+   "file": "bruh-sound-effect.mp3",
+   "title": "BRUH sound effect!",
+   "use": "Fail or letdown, confusion",
+   "when": [
+    "fail",
+    "confused"
+   ],
+   "duration": 0.52,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/bruh-sound-effect-26614/",
+   "url": "https://www.myinstants.com/media/sounds/bruh-sound-effect_WstdzdM.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "bye-bye-lumi-athena-sfx",
+   "file": "bye-bye-lumi-athena-sfx.mp3",
+   "title": "BYE BYE! ~ Lumi Athena SFX",
+   "use": "Ending or elimination",
+   "when": [
+    "ending"
+   ],
+   "duration": 7.27,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/bye-bye-lumi-athena-sfx-89756/",
+   "url": "https://www.myinstants.com/media/sounds/bye-bye-lumi-athena-sfx.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "caleb-city-nope",
+   "file": "caleb-city-nope.mp3",
+   "title": "Caleb City \"NOPE\"",
+   "use": "Hard no",
+   "when": [
+    "leave",
+    "nope",
+    "refusal",
+    "tiktok",
+    "reaction"
+   ],
+   "duration": 1.02,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/calebcity-nope-sound-21866/",
+   "url": "https://www.myinstants.com/media/sounds/calebcity-nope-sound.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "capcut-explosion-sound",
+   "file": "capcut-explosion-sound.mp3",
+   "title": "CapCut explosion sound",
+   "use": "Hit or slam, hard cut",
+   "when": [
+    "impact",
+    "transition"
+   ],
+   "duration": 2.59,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/capcut-explosion-sound-62266/",
+   "url": "https://www.myinstants.com/media/sounds/capcut-explosion-sound.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "cartoon-mr-krab-walking",
+   "file": "cartoon-mr-krab-walking.mp3",
+   "title": "Cartoon Mr. Krab Walking",
+   "use": "Hard cut, walking or running gag",
+   "when": [
+    "transition",
+    "cartoon-walk"
+   ],
+   "duration": 2.93,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/cartoon-mr-krab-walking-54475/",
+   "url": "https://www.myinstants.com/media/sounds/cartoon-mr-krab-walking.mp3",
+   "rights": "Likely copyrighted: SpongeBob"
+  },
+  {
+   "id": "cartoon-snore-mimimi",
+   "file": "cartoon-snore-mimimi.mp3",
+   "title": "Cartoon snore \"mimimi\"",
+   "use": "Boredom or sleep",
+   "when": [
+    "bored",
+    "cartoon",
+    "sleep",
+    "snore",
+    "reaction"
+   ],
+   "duration": 5.666,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/snore-mimimimimimi-76562/",
+   "url": "https://www.myinstants.com/media/sounds/snore-mimimimimimi.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "cash-register-sound-effect-meme-mp3",
+   "file": "cash-register-sound-effect-meme-mp3.mp3",
+   "title": "Cash register sound effect meme MP3",
+   "use": "Win or hype",
+   "when": [
+    "victory"
+   ],
+   "duration": 0.94,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/cash-register-sound-effect-meme-mp3-69881/",
+   "url": "https://www.myinstants.com/media/sounds/cash-register-sound-effect-meme-mp3.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "cat-laugh-meme-1",
+   "file": "cat-laugh-meme-1.mp3",
+   "title": "cat laugh meme 1",
+   "use": "Laughing at something",
+   "when": [
+    "laugh"
+   ],
+   "duration": 3.23,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/cat-laugh-meme-1-15761/",
+   "url": "https://www.myinstants.com/media/sounds/cat-laugh-meme-1.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "chalti-firti-cocaine",
+   "file": "chalti-firti-cocaine.mp3",
+   "title": "Chalti Firti Cocaine ...",
+   "use": "Spoken meme \"Chalti Firti Cocaine ...\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 10.09,
+   "bed": true,
+   "vulgar": true,
+   "page": "https://www.myinstants.com/en/instant/chalti-firti-cocaine-88830/",
+   "url": "https://www.myinstants.com/media/sounds/chalti-firti-cocaine.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "chicken-on-tree-screaming",
+   "file": "chicken-on-tree-screaming.mp3",
+   "title": "Chicken on tree screaming",
+   "use": "Absurd chaos",
+   "when": [
+    "absurd",
+    "chaos",
+    "chicken",
+    "scream"
+   ],
+   "duration": 5.736,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/chicken-on-tree-screaming-53890/",
+   "url": "https://www.myinstants.com/media/sounds/chicken-on-tree-screaming.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "chicken-tree-scream",
+   "file": "chicken-tree-scream.mp3",
+   "title": "Chicken tree scream",
+   "use": "Scream",
+   "when": [
+    "scream"
+   ],
+   "duration": 12.0,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/chicken-tree-scream-26381/",
+   "url": "https://www.myinstants.com/media/sounds/chicken-tree-scream_3fBuCLP.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "chinese-meme-song",
+   "file": "chinese-meme-song.mp3",
+   "title": "Chinese Meme Song",
+   "use": "Chaotic meme music",
+   "when": [
+    "chaos-music"
+   ],
+   "duration": 7.88,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/chinese-meme-song-47857/",
+   "url": "https://www.myinstants.com/media/sounds/chinese-meme-song.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "chodu-cid-pakad-le",
+   "file": "chodu-cid-pakad-le.mp3",
+   "title": "Chodu CID (Pakad le)",
+   "use": "Spoken meme \"Chodu CID (Pakad le)\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 12.93,
+   "bed": true,
+   "vulgar": true,
+   "page": "https://www.myinstants.com/en/instant/chodu-cid-pakad-le-38891/",
+   "url": "https://www.myinstants.com/media/sounds/chodu-cid-pakad-le.mp3",
+   "rights": "Likely copyrighted: CID (TV)"
+  },
+  {
+   "id": "church-bells-meme",
+   "file": "church-bells-meme.mp3",
+   "title": "Church Bells Meme",
+   "use": "Reveal",
+   "when": [
+    "reveal"
+   ],
+   "duration": 4.27,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/church-bells-meme-77069/",
+   "url": "https://www.myinstants.com/media/sounds/church-bells-meme.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "clash-royale-hi-hi-hi-ha",
+   "file": "clash-royale-hi-hi-hi-ha.mp3",
+   "title": "Clash Royale \"hi hi hi ha\"",
+   "use": "Taunt",
+   "when": [
+    "clash-royale",
+    "gaming",
+    "laugh",
+    "taunt"
+   ],
+   "duration": 1.231,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/hi-hi-hi-ha-clash-royale-97639/",
+   "url": "https://www.myinstants.com/media/sounds/hi-hi-hi-ha-clash-royale.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "classical-music",
+   "file": "classical-music.mp3",
+   "title": "Classical music",
+   "use": "Spoken meme \"Classical music\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 14.0,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/classical-music-50829/",
+   "url": "https://www.myinstants.com/media/sounds/classical-music.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "coffin-dance-astronomia",
+   "file": "coffin-dance-astronomia.mp3",
+   "title": "Coffin dance (Astronomia)",
+   "use": "Fail send-off",
+   "when": [
+    "coffin-dance",
+    "fail",
+    "funeral",
+    "meme-music"
+   ],
+   "duration": 13.62,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/coffin-dance-5236/",
+   "url": "https://www.myinstants.com/media/sounds/vicetone-tony-igy-astronomia-2014-audiotrimmer.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "confused-cross-eyed-kitten-meme",
+   "file": "confused-cross-eyed-kitten-meme.mp3",
+   "title": "Confused cross eyed kitten meme",
+   "use": "Confusion",
+   "when": [
+    "confused"
+   ],
+   "duration": 1.96,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/confused-cross-eyed-kitten-meme-28555/",
+   "url": "https://www.myinstants.com/media/sounds/confused-cross-eyed-kitten-meme.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "crab-rave",
+   "file": "crab-rave.mp3",
+   "title": "Crab Rave",
+   "use": "Gone / celebration",
+   "when": [
+    "celebration",
+    "crab-rave",
+    "edm",
+    "party"
+   ],
+   "duration": 17.371,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/crab-rave-34272/",
+   "url": "https://www.myinstants.com/media/sounds/original_zeowGW1.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "crying-meme",
+   "file": "crying-meme.mp3",
+   "title": "crying meme",
+   "use": "Mock sadness",
+   "when": [
+    "sad"
+   ],
+   "duration": 7.24,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/crying-meme-80148/",
+   "url": "https://www.myinstants.com/media/sounds/crying-meme.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "curb-your-enthusiasm-theme",
+   "file": "curb-your-enthusiasm-theme.mp3",
+   "title": "Curb Your Enthusiasm theme",
+   "use": "Awkward ending",
+   "when": [
+    "awkward",
+    "curb",
+    "ending",
+    "fail"
+   ],
+   "duration": 14.263,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/curb-your-enthusiasm-26943/",
+   "url": "https://www.myinstants.com/media/sounds/curb-your-enthusiasm.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "d-j-vu-initial-d",
+   "file": "d-j-vu-initial-d.mp3",
+   "title": "Déjà vu (Initial D)",
+   "use": "Fast move",
+   "when": [
+    "deja-vu",
+    "drift",
+    "eurobeat",
+    "initial-d"
+   ],
+   "duration": 6.233,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/deja-vu-meme-13405/",
+   "url": "https://www.myinstants.com/media/sounds/deja-vu.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "damn-son-where-d-you-find-this",
+   "file": "damn-son-where-d-you-find-this.mp3",
+   "title": "\"Damn son, where'd you find this?\"",
+   "use": "Impressed",
+   "when": [
+    "damn-son",
+    "hype",
+    "impressed",
+    "mlg"
+   ],
+   "duration": 2.534,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/damn-son-whered-ya-find-this/",
+   "url": "https://www.myinstants.com/media/sounds/damn-son-whered-you-find-this.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "danger-alarm-sound-effect-meme",
+   "file": "danger-alarm-sound-effect-meme.mp3",
+   "title": "danger alarm sound effect meme",
+   "use": "Suspense or danger",
+   "when": [
+    "suspense"
+   ],
+   "duration": 14.87,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/danger-alarm-sound-effect-meme-98361/",
+   "url": "https://www.myinstants.com/media/sounds/danger-alarm-sound-effect-meme.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "darth-vader-noooo",
+   "file": "darth-vader-noooo.mp3",
+   "title": "Darth Vader \"NOOOO\"",
+   "use": "Despair",
+   "when": [
+    "despair",
+    "no",
+    "scream",
+    "star-wars"
+   ],
+   "duration": 5.303,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/darth-vader-nooooooooo/",
+   "url": "https://www.myinstants.com/media/sounds/nooo.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "death-sound-fortnite",
+   "file": "death-sound-fortnite.mp3",
+   "title": "Death sound (Fortnite)",
+   "use": "Fail or letdown, ending or elimination",
+   "when": [
+    "fail",
+    "ending"
+   ],
+   "duration": 0.62,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/death-sound-fortnite-13941/",
+   "url": "https://www.myinstants.com/media/sounds/tmp_7901-951678082.mp3",
+   "rights": "Likely copyrighted: Fortnite"
+  },
+  {
+   "id": "dexter-meme",
+   "file": "dexter-meme.mp3",
+   "title": "Dexter meme",
+   "use": "Chaotic meme music",
+   "when": [
+    "chaos-music"
+   ],
+   "duration": 10.52,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/dexter-meme-26140/",
+   "url": "https://www.myinstants.com/media/sounds/dexter-meme.mp3",
+   "rights": "Likely copyrighted: Dexter (TV)"
+  },
+  {
+   "id": "dingle-bell-mc-teteu-estourado",
+   "file": "dingle-bell-mc-teteu-estourado.mp3",
+   "title": "Dingle Bell MC teteu estourado",
+   "use": "Chaotic meme music",
+   "when": [
+    "chaos-music"
+   ],
+   "duration": 19.03,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/dingle-bell-mc-teteu-estourado-79207/",
+   "url": "https://www.myinstants.com/media/sounds/dingle-bell-mc-teteu-estourado.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "directed-by-robert-b-weide",
+   "file": "directed-by-robert-b-weide.mp3",
+   "title": "\"Directed by Robert B. Weide\"",
+   "use": "Fail ending credits",
+   "when": [
+    "credits",
+    "curb",
+    "ending",
+    "fail"
+   ],
+   "duration": 7.012,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/directed-by-robert-b-weide-451/",
+   "url": "https://www.myinstants.com/media/sounds/directed-by-robert-b_voI2Z4T.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "discord-nofications",
+   "file": "discord-nofications.mp3",
+   "title": "discord nofications",
+   "use": "Message or alert",
+   "when": [
+    "notification"
+   ],
+   "duration": 0.27,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/discord-nofications-95780/",
+   "url": "https://www.myinstants.com/media/sounds/discord-nofications.mp3",
+   "rights": "Likely copyrighted: Discord"
+  },
+  {
+   "id": "divine-steal-an-egg",
+   "file": "divine-steal-an-egg.mp3",
+   "title": "Divine steal an egg",
+   "use": "Spoken meme \"Divine steal an egg\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 4.76,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/divine-steal-an-egg-16737/",
+   "url": "https://www.myinstants.com/media/sounds/divine-steal-an-egg.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "dj-air-horn",
+   "file": "dj-air-horn.mp3",
+   "title": "DJ air horn",
+   "use": "Hype",
+   "when": [
+    "airhorn",
+    "dj",
+    "hype",
+    "party"
+   ],
+   "duration": 2.979,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/dj-airhorn/",
+   "url": "https://www.myinstants.com/media/sounds/dj-airhorn-sound-effect-kingbeatz_1.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "dj-chicken",
+   "file": "dj-chicken.mp3",
+   "title": "DJ Chicken",
+   "use": "Chaotic meme music",
+   "when": [
+    "chaos-music"
+   ],
+   "duration": 27.51,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/dj-chicken-68322/",
+   "url": "https://www.myinstants.com/media/sounds/dj-chicken.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "dj-stop",
+   "file": "dj-stop.mp3",
+   "title": "DJ Stop",
+   "use": "Reveal, hard cut",
+   "when": [
+    "reveal",
+    "transition"
+   ],
+   "duration": 0.71,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/dj-stop-24379/",
+   "url": "https://www.myinstants.com/media/sounds/dj-stop.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "doge-bonk",
+   "file": "doge-bonk.mp3",
+   "title": "Doge bonk",
+   "use": "Bonk punishment",
+   "when": [
+    "bonk",
+    "doge",
+    "hit",
+    "horny-jail"
+   ],
+   "duration": 0.432,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/bonk-doge-81934/",
+   "url": "https://www.myinstants.com/media/sounds/bonk_7zPAD7C.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "du-bist-gut-genug",
+   "file": "du-bist-gut-genug.mp3",
+   "title": "Du bist gut genug",
+   "use": "Spoken meme \"Du bist gut genug\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 7.29,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/du-bist-gut-genug-22336/",
+   "url": "https://www.myinstants.com/media/sounds/du-bist-gut-genug.mp3",
+   "rights": "Likely copyrighted: song clip"
+  },
+  {
+   "id": "duck-sound-meme",
+   "file": "duck-sound-meme.mp3",
+   "title": "Duck Sound Meme",
+   "use": "Cute moment",
+   "when": [
+    "cute"
+   ],
+   "duration": 0.17,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/duck-sound-meme-96975/",
+   "url": "https://www.myinstants.com/media/sounds/duck-sound-meme.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "duck-toy-sound",
+   "file": "duck-toy-sound.mp3",
+   "title": "Duck toy sound",
+   "use": "Cute moment",
+   "when": [
+    "cute"
+   ],
+   "duration": 0.39,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/duck-toy-sound-18073/",
+   "url": "https://www.myinstants.com/media/sounds/duck-toy-sound.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "duktur-nerde",
+   "file": "duktur-nerde.mp3",
+   "title": "Duktur nerde",
+   "use": "Spoken meme \"Duktur nerde\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 10.57,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/duktur-nerde-98224/",
+   "url": "https://www.myinstants.com/media/sounds/duktur-nerde.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "dun-dun-dunnnnnnnn",
+   "file": "dun-dun-dunnnnnnnn.mp3",
+   "title": "dun dun dunnnnnnnn",
+   "use": "Shocked reaction, reveal, suspense or danger",
+   "when": [
+    "shock",
+    "reveal",
+    "suspense"
+   ],
+   "duration": 3.99,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/dun-dun-dunnnnnnnn-68584/",
+   "url": "https://www.myinstants.com/media/sounds/dun-dun-dun-sound-effect-brass_8nFBccR.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "el-se-or-de-la-noche-don-omar",
+   "file": "el-se-or-de-la-noche-don-omar.mp3",
+   "title": "El señor de la noche - Don Omar",
+   "use": "Chaotic meme music",
+   "when": [
+    "chaos-music"
+   ],
+   "duration": 18.79,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/el-senor-de-la-noche-don-omar-64853/",
+   "url": "https://www.myinstants.com/media/sounds/el-senor-de-la-noche-don-omar.mp3",
+   "rights": "Likely copyrighted: Don Omar song"
+  },
+  {
+   "id": "emotional-damage-meme",
+   "file": "emotional-damage-meme.mp3",
+   "title": "Emotional Damage Meme",
+   "use": "Shocked reaction",
+   "when": [
+    "shock"
+   ],
+   "duration": 3.24,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/emotional-damage-meme-74555/",
+   "url": "https://www.myinstants.com/media/sounds/emotional-damage-meme.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "eskrim",
+   "file": "eskrim.mp3",
+   "title": "Eskrim",
+   "use": "Spoken meme \"Eskrim\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 15.03,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/eskrim-92449/",
+   "url": "https://www.myinstants.com/media/sounds/eskrim.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "explosion-meme",
+   "file": "explosion-meme.mp3",
+   "title": "Explosion meme",
+   "use": "Hit or slam, hard cut",
+   "when": [
+    "impact",
+    "transition"
+   ],
+   "duration": 1.48,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/explosion-meme-33169/",
+   "url": "https://www.myinstants.com/media/sounds/explosion-meme_dTCfAHs.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "faaah",
+   "file": "faaah.mp3",
+   "title": "FAAAH",
+   "use": "Shocked reaction, fail or letdown",
+   "when": [
+    "shock",
+    "fail"
+   ],
+   "duration": 1.83,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/faaah-63455/",
+   "url": "https://www.myinstants.com/media/sounds/faaah.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "faaah-scream",
+   "file": "faaah-scream.mp3",
+   "title": "FAAAH scream",
+   "use": "Sudden fail or panic beat",
+   "when": [
+    "brainrot",
+    "fail",
+    "panic",
+    "scream",
+    "tiktok",
+    "reaction"
+   ],
+   "duration": 1.927,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/faaah-63455/",
+   "url": "https://www.myinstants.com/media/sounds/faaah.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "fading-scream",
+   "file": "fading-scream.mp3",
+   "title": "Fading Scream",
+   "use": "Shocked reaction, scream",
+   "when": [
+    "shock",
+    "scream"
+   ],
+   "duration": 3.95,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/fading-scream-39621/",
+   "url": "https://www.myinstants.com/media/sounds/fading-scream.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "fahhhhhhhhh",
+   "file": "fahhhhhhhhh.mp3",
+   "title": "FAHHHHHHHHH!!!",
+   "use": "Shocked reaction",
+   "when": [
+    "shock"
+   ],
+   "duration": 2.52,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/fahhhhhhhhh-75211/",
+   "url": "https://www.myinstants.com/media/sounds/fahhhhhhhhh_KSB1Rm5.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "fart-classic",
+   "file": "fart-classic.mp3",
+   "title": "Fart (classic)",
+   "use": "Toilet humor beat",
+   "when": [
+    "comedy",
+    "embarrassing",
+    "fart",
+    "gross",
+    "reaction"
+   ],
+   "duration": 0.313,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/fart/",
+   "url": "https://www.myinstants.com/media/sounds/dry-fart.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "fart-meme-sound",
+   "file": "fart-meme-sound.mp3",
+   "title": "Fart Meme Sound",
+   "use": "Fail or letdown, gross-out beat",
+   "when": [
+    "fail",
+    "fart"
+   ],
+   "duration": 1.48,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/fart-meme-sound-46799/",
+   "url": "https://www.myinstants.com/media/sounds/fart-meme-sound.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "fbi-open-up",
+   "file": "fbi-open-up.mp3",
+   "title": "\"FBI, open up!\"",
+   "use": "Busted",
+   "when": [
+    "busted",
+    "fbi",
+    "knock",
+    "raid"
+   ],
+   "duration": 2.011,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/fbi-open-up-3322/",
+   "url": "https://www.myinstants.com/media/sounds/fbi-open-up-sfx.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "fears-to-fathom-notification",
+   "file": "fears-to-fathom-notification.mp3",
+   "title": "Fears to Fathom notification",
+   "use": "Ominous text arrives",
+   "when": [
+    "creepy",
+    "horror-game",
+    "notification",
+    "ping",
+    "tiktok"
+   ],
+   "duration": 1.762,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/fears-to-fathom-notification-sound-46473/",
+   "url": "https://www.myinstants.com/media/sounds/fears-to-fathom-notification-sound.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "finish-him",
+   "file": "finish-him.mp3",
+   "title": "\"FINISH HIM!\"",
+   "use": "Final blow",
+   "when": [
+    "finale",
+    "finish-him",
+    "mortal-kombat",
+    "voice"
+   ],
+   "duration": 2.589,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/finish-him/",
+   "url": "https://www.myinstants.com/media/sounds/finish-him.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "fire-in-the-hole-geometry-dash",
+   "file": "fire-in-the-hole-geometry-dash.mp3",
+   "title": "FIRE IN THE HOLE Geometry Dash",
+   "use": "Reveal",
+   "when": [
+    "reveal"
+   ],
+   "duration": 1.68,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/fire-in-the-hole-geometry-dash-52280/",
+   "url": "https://www.myinstants.com/media/sounds/fire-in-the-hole-geometry-dash.mp3",
+   "rights": "Likely copyrighted: Geometry Dash"
+  },
+  {
+   "id": "fnaf-jumpscare-scream",
+   "file": "fnaf-jumpscare-scream.mp3",
+   "title": "FNAF jumpscare scream",
+   "use": "Jumpscare",
+   "when": [
+    "fnaf",
+    "horror",
+    "jumpscare",
+    "scream"
+   ],
+   "duration": 5.277,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/fnaf-jumpscare-scream/",
+   "url": "https://www.myinstants.com/media/sounds/five-nights-at-freddys-full-scream-sound_2.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "fnaf2-ambience",
+   "file": "fnaf2-ambience.mp3",
+   "title": "fnaf2 ambience",
+   "use": "Suspense or danger",
+   "when": [
+    "suspense"
+   ],
+   "duration": 5.93,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/fnaf2-ambience-77794/",
+   "url": "https://www.myinstants.com/media/sounds/fnaf2-ambience.mp3",
+   "rights": "Likely copyrighted: Five Nights at Freddy's"
+  },
+  {
+   "id": "fortnite-death-sound-boosted",
+   "file": "fortnite-death-sound-boosted.mp3",
+   "title": "fortnite death sound BOOSTED",
+   "use": "Fail or letdown",
+   "when": [
+    "fail"
+   ],
+   "duration": 0.63,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/fortnite-death-sound-boosted-93857/",
+   "url": "https://www.myinstants.com/media/sounds/fortnite-death-sound-boosted.mp3",
+   "rights": "Likely copyrighted: Fortnite"
+  },
+  {
+   "id": "french-meme-song",
+   "file": "french-meme-song.mp3",
+   "title": "French meme song",
+   "use": "Chaotic meme music",
+   "when": [
+    "chaos-music"
+   ],
+   "duration": 14.12,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/french-meme-song-55813/",
+   "url": "https://www.myinstants.com/media/sounds/french-meme-song.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "gah-dayum-flashbang-long",
+   "file": "gah-dayum-flashbang-long.mp3",
+   "title": "Gah Dayum Flashbang (long)",
+   "use": "Reveal, hit or slam, blinding reveal",
+   "when": [
+    "reveal",
+    "impact",
+    "flashbang"
+   ],
+   "duration": 16.67,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/gah-dayum-flashbang-long-32975/",
+   "url": "https://www.myinstants.com/media/sounds/gah-dayum-flashbang-long.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "galaxy-brain-meme",
+   "file": "galaxy-brain-meme.mp3",
+   "title": "Galaxy brain meme",
+   "use": "Big-brain idea",
+   "when": [
+    "big-brain",
+    "galaxy-brain",
+    "genius",
+    "idea"
+   ],
+   "duration": 18.984,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/galaxy-meme-18643/",
+   "url": "https://www.myinstants.com/media/sounds/galaxy-meme.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "galaxy-meme",
+   "file": "galaxy-meme.mp3",
+   "title": "Galaxy meme",
+   "use": "Chaotic meme music",
+   "when": [
+    "chaos-music"
+   ],
+   "duration": 18.74,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/galaxy-meme-18643/",
+   "url": "https://www.myinstants.com/media/sounds/galaxy-meme.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "get-out-meme",
+   "file": "get-out-meme.mp3",
+   "title": "Get Out Meme",
+   "use": "Shocked reaction",
+   "when": [
+    "shock"
+   ],
+   "duration": 0.96,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/get-out-meme-91882/",
+   "url": "https://www.myinstants.com/media/sounds/get-out-meme.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "gigachad-theme",
+   "file": "gigachad-theme.mp3",
+   "title": "Gigachad theme",
+   "use": "Chad energy",
+   "when": [
+    "flex",
+    "gigachad",
+    "phonk",
+    "sigma"
+   ],
+   "duration": 15.096,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/gigachad-theme-music-51945/",
+   "url": "https://www.myinstants.com/media/sounds/gigachad-theme-music.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "gmi2-piano",
+   "file": "gmi2-piano.mp3",
+   "title": "gmi2 piano",
+   "use": "Spoken meme \"gmi2 piano\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 3.77,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/gmi2-piano-29583/",
+   "url": "https://www.myinstants.com/media/sounds/gmi2-piano.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "goku-drip",
+   "file": "goku-drip.mp3",
+   "title": "Goku drip",
+   "use": "Outfit flex",
+   "when": [
+    "anime",
+    "drip",
+    "flex",
+    "outfit"
+   ],
+   "duration": 4.853,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/goku-drip-99617/",
+   "url": "https://www.myinstants.com/media/sounds/drip-goku-meme-song-original-dragon-ball-super-music-clash-of-gods-in-description.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "goofy-ahh-car-horn",
+   "file": "goofy-ahh-car-horn.mp3",
+   "title": "Goofy Ahh Car Horn",
+   "use": "Spoken meme \"Goofy Ahh Car Horn\"; pick by name (hit or slam)",
+   "when": [
+    "impact",
+    "speech-meme"
+   ],
+   "duration": 2.72,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/goofy-ahh-car-horn-41395/",
+   "url": "https://www.myinstants.com/media/sounds/goofy-ahh-car-horn.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "goofy-car-horn",
+   "file": "goofy-car-horn.mp3",
+   "title": "Goofy car horn",
+   "use": "Silly honk",
+   "when": [
+    "cartoon",
+    "goofy",
+    "honk",
+    "horn"
+   ],
+   "duration": 3.019,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/goofy-ahh-car-horn-41395/",
+   "url": "https://www.myinstants.com/media/sounds/goofy-ahh-car-horn.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "goofy-yell-holler",
+   "file": "goofy-yell-holler.mp3",
+   "title": "Goofy yell (holler)",
+   "use": "Falling",
+   "when": [
+    "cartoon",
+    "fall",
+    "goofy",
+    "yell"
+   ],
+   "duration": 2.424,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/goofy-yelling-76377/",
+   "url": "https://www.myinstants.com/media/sounds/goofy-yelling.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "gta-v-wasted",
+   "file": "gta-v-wasted.mp3",
+   "title": "GTA V \"Wasted\"",
+   "use": "Epic fail",
+   "when": [
+    "death",
+    "fail",
+    "gta",
+    "wasted"
+   ],
+   "duration": 7.758,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/gta-v-wasted/",
+   "url": "https://www.myinstants.com/media/sounds/gta-v-death-sound-effect-102.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "gun-shot-meme",
+   "file": "gun-shot-meme.mp3",
+   "title": "Gun shot meme",
+   "use": "Hit or slam",
+   "when": [
+    "impact"
+   ],
+   "duration": 1.65,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/gun-shot-meme-22784/",
+   "url": "https://www.myinstants.com/media/sounds/gun-shot-meme.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "gunshot-meme",
+   "file": "gunshot-meme.mp3",
+   "title": "Gunshot meme",
+   "use": "Hit or slam",
+   "when": [
+    "impact"
+   ],
+   "duration": 1.94,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/gunshot-meme-85218/",
+   "url": "https://www.myinstants.com/media/sounds/gunshot-meme.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "gutenmorgen-sonnenschein",
+   "file": "gutenmorgen-sonnenschein.mp3",
+   "title": "Gutenmorgen Sonnenschein",
+   "use": "Spoken meme \"Gutenmorgen Sonnenschein\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 14.68,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/gutenmorgen-sonnenschein-53596/",
+   "url": "https://www.myinstants.com/media/sounds/gutenmorgen-sonnenschein.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "h-risson-meme-song",
+   "file": "h-risson-meme-song.mp3",
+   "title": "Hérisson meme song",
+   "use": "Chaotic meme music",
+   "when": [
+    "chaos-music"
+   ],
+   "duration": 75.98,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/herisson-meme-song-76314/",
+   "url": "https://www.myinstants.com/media/sounds/herisson-meme-song.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "hah-apa-apantat",
+   "file": "hah-apa-apantat.mp3",
+   "title": "hah apa apantat🙃🇮🇩",
+   "use": "Laughing at something",
+   "when": [
+    "laugh"
+   ],
+   "duration": 1.92,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/hah-apa-apantat-69427/",
+   "url": "https://www.myinstants.com/media/sounds/hah-apa-apantat.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "haha-funny-laugh",
+   "file": "haha-funny-laugh.mp3",
+   "title": "HAha funny laugh",
+   "use": "Laughing at something",
+   "when": [
+    "laugh"
+   ],
+   "duration": 5.45,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/haha-funny-laugh-93061/",
+   "url": "https://www.myinstants.com/media/sounds/ny-video-online-audio-converter.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "hehe-boy",
+   "file": "hehe-boy.mp3",
+   "title": "\"Hehe boy\"",
+   "use": "Mischief",
+   "when": [
+    "hehe-boy",
+    "meme",
+    "mischief",
+    "voice",
+    "reaction"
+   ],
+   "duration": 1.804,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/hehe-boy-97039/",
+   "url": "https://www.myinstants.com/media/sounds/hehe-what-green-screen-indo-version.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "hell-naw-dog",
+   "file": "hell-naw-dog.mp3",
+   "title": "\"Hell naw\" dog",
+   "use": "Refusal",
+   "when": [
+    "dog",
+    "hell-naw",
+    "refusal",
+    "tiktok",
+    "reaction"
+   ],
+   "duration": 0.975,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/hell-naw-dog-10357/",
+   "url": "https://www.myinstants.com/media/sounds/hell-naw-dog.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "hello-darkness-my-old-friend",
+   "file": "hello-darkness-my-old-friend.mp3",
+   "title": "\"Hello darkness my old friend\"",
+   "use": "Back to sadness",
+   "when": [
+    "alone",
+    "hello-darkness",
+    "meme-music",
+    "sad"
+   ],
+   "duration": 4.487,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/hello-darkness-my-old-friend-short-42266/",
+   "url": "https://www.myinstants.com/media/sounds/hello-darkness-my-old-friend-short.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "hello-there-obi-wan",
+   "file": "hello-there-obi-wan.mp3",
+   "title": "\"Hello there\" (Obi-Wan)",
+   "use": "Greeting",
+   "when": [
+    "greeting",
+    "hello-there",
+    "star-wars",
+    "voice"
+   ],
+   "duration": 0.816,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/hello-there-obi-wan-39670/",
+   "url": "https://www.myinstants.com/media/sounds/obi-wan-hello-there.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "hikakin",
+   "file": "hikakin.mp3",
+   "title": "悔しくないの?(HIKAKIN)",
+   "use": "Spoken meme \"悔しくないの?(HIKAKIN)\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 1.03,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/hui-shikunaino-hikakin-49298/",
+   "url": "https://www.myinstants.com/media/sounds/hui-shikunaino-hikakin_qy5MRfP.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "hmt02-caprice-nokia",
+   "file": "hmt02-caprice-nokia.mp3",
+   "title": "hmt02 - caprice_nokia",
+   "use": "Message or alert",
+   "when": [
+    "notification"
+   ],
+   "duration": 11.71,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/hmt02-caprice-nokia-23009/",
+   "url": "https://www.myinstants.com/media/sounds/hmt02-caprice-nokia.mp3",
+   "rights": "Likely copyrighted: Nokia"
+  },
+  {
+   "id": "hola-pinche-putita",
+   "file": "hola-pinche-putita.mp3",
+   "title": "Hola Pinche Putita",
+   "use": "Spoken meme \"Hola Pinche Putita\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 1.49,
+   "bed": false,
+   "vulgar": true,
+   "page": "https://www.myinstants.com/en/instant/hola-pinche-putita-23229/",
+   "url": "https://www.myinstants.com/media/sounds/hola-pinche-putita.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "hold-up-wait-a-minute",
+   "file": "hold-up-wait-a-minute.mp3",
+   "title": "\"Hold up, wait a minute\"",
+   "use": "Pause and realize",
+   "when": [
+    "hold-up",
+    "pause",
+    "realize",
+    "wait"
+   ],
+   "duration": 3.32,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/hold-up-wait-a-minute-7848/",
+   "url": "https://www.myinstants.com/media/sounds/hold-up-wait-a-minute-sound-effect.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "holy-egoism",
+   "file": "holy-egoism.mp3",
+   "title": "Holy egoism",
+   "use": "Spoken meme \"Holy egoism\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 15.92,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/holy-egoism-25177/",
+   "url": "https://www.myinstants.com/media/sounds/holy-egoism.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "homer-d-oh",
+   "file": "homer-d-oh.mp3",
+   "title": "Homer \"D'oh!\"",
+   "use": "Mistake",
+   "when": [
+    "doh",
+    "mistake",
+    "simpsons",
+    "voice",
+    "reaction"
+   ],
+   "duration": 0.627,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/homer-simpson-doh-80012/",
+   "url": "https://www.myinstants.com/media/sounds/doh_r4RZcVw.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "horror-meme-music",
+   "file": "horror-meme-music.mp3",
+   "title": "Horror meme music",
+   "use": "Creepy turn",
+   "when": [
+    "creepy",
+    "horror",
+    "meme-music",
+    "suspense"
+   ],
+   "duration": 11.41,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/horrormememusic-44556/",
+   "url": "https://www.myinstants.com/media/sounds/horrormememusic.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "horror-scream-high-quality",
+   "file": "horror-scream-high-quality.mp3",
+   "title": "horror scream high quality",
+   "use": "Shocked reaction, scream",
+   "when": [
+    "shock",
+    "scream"
+   ],
+   "duration": 1.26,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/horror-scream-high-quality-64681/",
+   "url": "https://www.myinstants.com/media/sounds/horror-scream-high-quality.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "horrormememusic",
+   "file": "horrormememusic.mp3",
+   "title": "HorrorMemeMusic",
+   "use": "Suspense or danger",
+   "when": [
+    "suspense"
+   ],
+   "duration": 11.32,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/horrormememusic-44556/",
+   "url": "https://www.myinstants.com/media/sounds/horrormememusic.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "huh-cat-meme",
+   "file": "huh-cat-meme.mp3",
+   "title": "HUH? Cat meme",
+   "use": "Confusion",
+   "when": [
+    "confused"
+   ],
+   "duration": 0.3,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/huh-cat-meme-88154/",
+   "url": "https://www.myinstants.com/media/sounds/huh-cat-meme.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "hush-hush-hush",
+   "file": "hush-hush-hush.mp3",
+   "title": "Hush hush hush",
+   "use": "Suspense or danger",
+   "when": [
+    "suspense"
+   ],
+   "duration": 1.34,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/hush-hush-hush-27022/",
+   "url": "https://www.myinstants.com/media/sounds/hush-hush-hush.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "huss-huss-huss-phonk",
+   "file": "huss-huss-huss-phonk.mp3",
+   "title": "HUSS HUSS HUSS Phonk",
+   "use": "Suspense or danger, chaotic meme music",
+   "when": [
+    "suspense",
+    "chaos-music"
+   ],
+   "duration": 17.48,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/huss-huss-huss-phonk-96368/",
+   "url": "https://www.myinstants.com/media/sounds/huss-huss-huss-phonk.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "huss-huss-huss-prime-quality",
+   "file": "huss-huss-huss-prime-quality.mp3",
+   "title": "Huss Huss Huss (prime quality)",
+   "use": "Suspense or danger",
+   "when": [
+    "suspense"
+   ],
+   "duration": 0.57,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/huss-huss-huss-prime-quality-4789/",
+   "url": "https://www.myinstants.com/media/sounds/huss-huss-huss-prime-quality.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "i-got-this-meme-sound",
+   "file": "i-got-this-meme-sound.mp3",
+   "title": "I got this meme sound",
+   "use": "Spoken meme \"I got this meme sound\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 0.74,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/i-got-this-meme-sound-6982/",
+   "url": "https://www.myinstants.com/media/sounds/i-got-this-meme-sound.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "i-just-hit-the-jackpot",
+   "file": "i-just-hit-the-jackpot.mp3",
+   "title": "I JUST HIT THE JACKPOT!",
+   "use": "Reveal, win or hype",
+   "when": [
+    "reveal",
+    "victory"
+   ],
+   "duration": 16.78,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/i-just-hit-the-jackpot-95612/",
+   "url": "https://www.myinstants.com/media/sounds/i-just-hit-the-jackpot.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "i-l-ve-you-baby",
+   "file": "i-l-ve-you-baby.mp3",
+   "title": "I Lоve You Baby",
+   "use": "Cute moment",
+   "when": [
+    "cute"
+   ],
+   "duration": 3.1,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/i-love-you-baby-24338/",
+   "url": "https://www.myinstants.com/media/sounds/i-love-you-baby_n9gIxdZ.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "illuminati-confirmed-meme",
+   "file": "illuminati-confirmed-meme.mp3",
+   "title": "Illuminati Confirmed Meme",
+   "use": "Reveal",
+   "when": [
+    "reveal"
+   ],
+   "duration": 7.39,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/illuminati-confirmed-meme-99730/",
+   "url": "https://www.myinstants.com/media/sounds/x-files-theme-song-copy_dLYAyUk.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "indian-chappal-attack-scream-sound-byte",
+   "file": "indian-chappal-attack-scream-sound-byte.mp3",
+   "title": "Indian Chappal ATTACK SCREAM! Sound Byte",
+   "use": "Shocked reaction, scream",
+   "when": [
+    "shock",
+    "scream"
+   ],
+   "duration": 3.62,
+   "bed": false,
+   "vulgar": true,
+   "page": "https://www.myinstants.com/en/instant/indian-chappal-attack-scream-sound-byte-84039/",
+   "url": "https://www.myinstants.com/media/sounds/indian-chappal-attack-scream-sound-byte.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "instagram-thud",
+   "file": "instagram-thud.mp3",
+   "title": "instagram thud",
+   "use": "Hit or slam, hard cut",
+   "when": [
+    "impact",
+    "transition"
+   ],
+   "duration": 1.12,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/instagram-thud-55328/",
+   "url": "https://www.myinstants.com/media/sounds/vine-boom-sound-effect_KT89XIq.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "instant-transmission-dbz",
+   "file": "instant-transmission-dbz.mp3",
+   "title": "Instant transmission (DBZ)",
+   "use": "Teleport cut",
+   "when": [
+    "anime",
+    "dbz",
+    "teleport",
+    "transition"
+   ],
+   "duration": 1.515,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/instant-transmission/",
+   "url": "https://www.myinstants.com/media/sounds/dragon_ball_z_tele.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "iphone-sound-message",
+   "file": "iphone-sound-message.mp3",
+   "title": "iphone sound message",
+   "use": "Message or alert",
+   "when": [
+    "notification"
+   ],
+   "duration": 2.49,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/iphone-sound-message-64029/",
+   "url": "https://www.myinstants.com/media/sounds/iphone-sound-message.mp3",
+   "rights": "Likely copyrighted: Apple iPhone"
+  },
+  {
+   "id": "iphone-text-ding",
+   "file": "iphone-text-ding.mp3",
+   "title": "iPhone text ding",
+   "use": "Message or alert",
+   "when": [
+    "notification"
+   ],
+   "duration": 2.04,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/iphone-text-ding-58724/",
+   "url": "https://www.myinstants.com/media/sounds/iphone-text-ding.mp3",
+   "rights": "Likely copyrighted: Apple iPhone"
+  },
+  {
+   "id": "iss-sajjan-ko-kya-takleef-hai-bhai",
+   "file": "iss-sajjan-ko-kya-takleef-hai-bhai.mp3",
+   "title": "iss sajjan ko kya takleef hai bhai",
+   "use": "Spoken meme \"iss sajjan ko kya takleef hai bhai\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 2.93,
+   "bed": false,
+   "vulgar": true,
+   "page": "https://www.myinstants.com/en/instant/iss-sajjan-ko-kya-takleef-hai-bhai-9548/",
+   "url": "https://www.myinstants.com/media/sounds/iss-sajjan-ko-kya-takleef-hai-bhai.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "it-s-a-trap",
+   "file": "it-s-a-trap.mp3",
+   "title": "\"It's a trap!\"",
+   "use": "Spot the trap",
+   "when": [
+    "star-wars",
+    "trap",
+    "voice",
+    "warning"
+   ],
+   "duration": 2.169,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/its-a-trap-admiral-akbar/",
+   "url": "https://www.myinstants.com/media/sounds/admiral-ackbar-its-a-trap-.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "it-was-at-this-moment-he-knew",
+   "file": "it-was-at-this-moment-he-knew.mp3",
+   "title": "\"It was at this moment he knew...\"",
+   "use": "Doom realization",
+   "when": [
+    "doom",
+    "fail",
+    "narrator",
+    "realization"
+   ],
+   "duration": 3.425,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/it-was-at-this-moment-he-knew-/",
+   "url": "https://www.myinstants.com/media/sounds/heknew.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "its-just-a-burning-memory",
+   "file": "its-just-a-burning-memory.mp3",
+   "title": "ITS JUST A BURNING MEMORY",
+   "use": "Mock sadness",
+   "when": [
+    "sad"
+   ],
+   "duration": 16.3,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/its-just-a-burning-memory-9475/",
+   "url": "https://www.myinstants.com/media/sounds/its-just-a-burning-memory_dyOEECX.mp3",
+   "rights": "Likely copyrighted: Caretaker 'It's Just a Burning Memory'"
+  },
+  {
+   "id": "iwak-tempe",
+   "file": "iwak-tempe.mp3",
+   "title": "iwak tempe😹",
+   "use": "Spoken meme \"iwak tempe😹\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 12.83,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/iwak-tempe-41392/",
+   "url": "https://www.myinstants.com/media/sounds/iwak-tempe_qQhH9Em.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "je-propose-une-branlette-collective",
+   "file": "je-propose-une-branlette-collective.mp3",
+   "title": "Je propose une branlette collective",
+   "use": "Spoken meme \"Je propose une branlette collective\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 2.0,
+   "bed": false,
+   "vulgar": true,
+   "page": "https://www.myinstants.com/en/instant/je-propose-une-branlette-collective-38952/",
+   "url": "https://www.myinstants.com/media/sounds/je-propose-une-branlette-collective.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "jojo-ayayay",
+   "file": "jojo-ayayay.mp3",
+   "title": "jojo - ayayay",
+   "use": "Spoken meme \"jojo - ayayay\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 9.17,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/jojo-ayayay-40739/",
+   "url": "https://www.myinstants.com/media/sounds/jojos-bizarre-adventure-ay-ay-ay-ay-_-sound-effect.mp3",
+   "rights": "Likely copyrighted: JoJo's Bizarre Adventure"
+  },
+  {
+   "id": "jojo-song",
+   "file": "jojo-song.mp3",
+   "title": "JOJO SONG",
+   "use": "Chaotic meme music",
+   "when": [
+    "chaos-music"
+   ],
+   "duration": 18.88,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/jojo-song-11895/",
+   "url": "https://www.myinstants.com/media/sounds/jojos-golden-wind_kL2WElB.mp3",
+   "rights": "Likely copyrighted: JoJo's Bizarre Adventure"
+  },
+  {
+   "id": "keyboard-meme",
+   "file": "keyboard-meme.mp3",
+   "title": "Keyboard meme",
+   "use": "Awkward silence",
+   "when": [
+    "awkward-silence"
+   ],
+   "duration": 4.09,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/keyboard-meme-13741/",
+   "url": "https://www.myinstants.com/media/sounds/keyboard-meme.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "kids-saying-yay",
+   "file": "kids-saying-yay.mp3",
+   "title": "Kids saying \"yay\"",
+   "use": "Weak win",
+   "when": [
+    "celebration",
+    "kids",
+    "sarcastic",
+    "yay",
+    "reaction"
+   ],
+   "duration": 4.389,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/kids-saying-yay-21988/",
+   "url": "https://www.myinstants.com/media/sounds/kids-saying-yay-sound-effect_xryiS4g.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "kids-yaaay",
+   "file": "kids-yaaay.mp3",
+   "title": "Kids \"Yaaay\"",
+   "use": "Sarcastic or real win",
+   "when": [
+    "celebration",
+    "cheer",
+    "kids",
+    "yay",
+    "reaction"
+   ],
+   "duration": 8.15,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/yaaaaaaaay/",
+   "url": "https://www.myinstants.com/media/sounds/kids-saying-yay-sound-effect_3.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "koun-hai-re",
+   "file": "koun-hai-re.mp3",
+   "title": "Koun hai re",
+   "use": "Confusion",
+   "when": [
+    "confused"
+   ],
+   "duration": 1.44,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/koun-hai-re-15505/",
+   "url": "https://www.myinstants.com/media/sounds/koun-hai-re_8ep4nAR.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "l-ght-r",
+   "file": "l-ght-r.mp3",
+   "title": "Lаսghtеr",
+   "use": "Laughing at something",
+   "when": [
+    "laugh"
+   ],
+   "duration": 10.22,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/lasghter-14028/",
+   "url": "https://www.myinstants.com/media/sounds/lasghter.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "lalalala-pipipipi-meme",
+   "file": "lalalala-pipipipi-meme.mp3",
+   "title": "Lalalala Pipipipi MEME",
+   "use": "Chaotic meme music",
+   "when": [
+    "chaos-music"
+   ],
+   "duration": 19.06,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/lalalala-pipipipi-meme-60436/",
+   "url": "https://www.myinstants.com/media/sounds/lalalala-pipipipi-meme.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "laughing-dog-meme",
+   "file": "laughing-dog-meme.mp3",
+   "title": "Laughing dog meme",
+   "use": "Spoken meme \"Laughing dog meme\"; pick by name (laughing at something)",
+   "when": [
+    "laugh",
+    "speech-meme"
+   ],
+   "duration": 9.74,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/laughing-dog-meme-78821/",
+   "url": "https://www.myinstants.com/media/sounds/laughing-dog-meme.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "law-order-dun-dun",
+   "file": "law-order-dun-dun.mp3",
+   "title": "Law & Order \"dun dun\"",
+   "use": "Serious turn",
+   "when": [
+    "crime",
+    "dramatic",
+    "law-and-order",
+    "scene-change"
+   ],
+   "duration": 1.306,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/law-and-order-dun-dun/",
+   "url": "https://www.myinstants.com/media/sounds/dun_dun_1.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "le-fart-de-simon",
+   "file": "le-fart-de-simon.mp3",
+   "title": "Le fart de Simon",
+   "use": "Gross-out beat",
+   "when": [
+    "fart"
+   ],
+   "duration": 7.76,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/le-fart-de-simon-67307/",
+   "url": "https://www.myinstants.com/media/sounds/le-fart-de-simon.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "leeroy-jenkins",
+   "file": "leeroy-jenkins.mp3",
+   "title": "\"Leeroy Jenkins!\"",
+   "use": "Reckless charge",
+   "when": [
+    "charge",
+    "gaming",
+    "leeroy",
+    "reckless"
+   ],
+   "duration": 4.457,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/leeroy-jenkins/",
+   "url": "https://www.myinstants.com/media/sounds/leroy.swf.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "lego-death-sound",
+   "file": "lego-death-sound.mp3",
+   "title": "LEGO death sound",
+   "use": "Character dies",
+   "when": [
+    "break",
+    "death",
+    "fail",
+    "lego"
+   ],
+   "duration": 1.649,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/lego-die-98200/",
+   "url": "https://www.myinstants.com/media/sounds/lego-die.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "lego-die",
+   "file": "lego-die.mp3",
+   "title": "LEGO DIE",
+   "use": "Fail or letdown, ending or elimination",
+   "when": [
+    "fail",
+    "ending"
+   ],
+   "duration": 0.98,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/lego-die-98200/",
+   "url": "https://www.myinstants.com/media/sounds/lego-die.mp3",
+   "rights": "Likely copyrighted: LEGO games"
+  },
+  {
+   "id": "lego-yoda-death",
+   "file": "lego-yoda-death.mp3",
+   "title": "LEGO Yoda death",
+   "use": "Absurd death",
+   "when": [
+    "death",
+    "lego",
+    "scream",
+    "yoda"
+   ],
+   "duration": 1.426,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/lego-yoda-death-sound-58846/",
+   "url": "https://www.myinstants.com/media/sounds/lego-yoda-death-sound-effect.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "lets-go-meme",
+   "file": "lets-go-meme.mp3",
+   "title": "Lets Go Meme",
+   "use": "Win or hype",
+   "when": [
+    "victory"
+   ],
+   "duration": 0.56,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/lets-go-meme-62068/",
+   "url": "https://www.myinstants.com/media/sounds/lets-go-meme_m93gdas.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "lobotomy-sound-effect",
+   "file": "lobotomy-sound-effect.mp3",
+   "title": "Lobotomy Sound Effect",
+   "use": "Suspense or danger",
+   "when": [
+    "suspense"
+   ],
+   "duration": 9.41,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/lobotomy-sound-effect-98475/",
+   "url": "https://www.myinstants.com/media/sounds/lobotomy-sound-effect.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "long-brain-fart",
+   "file": "long-brain-fart.mp3",
+   "title": "Long brain fart",
+   "use": "Gross-out beat",
+   "when": [
+    "fart"
+   ],
+   "duration": 11.67,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/long-brain-fart-60967/",
+   "url": "https://www.myinstants.com/media/sounds/long-brain-fart.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "loud-m0an-meme",
+   "file": "loud-m0an-meme.mp3",
+   "title": "Loud m0an meme",
+   "use": "Spoken meme \"Loud m0an meme\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 2.87,
+   "bed": false,
+   "vulgar": true,
+   "page": "https://www.myinstants.com/en/instant/loud-m0an-meme-5453/",
+   "url": "https://www.myinstants.com/media/sounds/loud-m0an-meme.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "low-quality-bad-piggies-menu-music-theme",
+   "file": "low-quality-bad-piggies-menu-music-theme.mp3",
+   "title": "(LOW QUALITY) bad piggies menu music theme",
+   "use": "Chaotic meme music",
+   "when": [
+    "chaos-music"
+   ],
+   "duration": 121.46,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/low-quality-bad-piggies-menu-music-theme-64204/",
+   "url": "https://www.myinstants.com/media/sounds/low-quality-bad-piggies-menu-music-theme.mp3",
+   "rights": "Likely copyrighted: Bad Piggies (Rovio)"
+  },
+  {
+   "id": "lula-o-cracudo-n-o-arruma-desculpas",
+   "file": "lula-o-cracudo-n-o-arruma-desculpas.mp3",
+   "title": "Lula - O cracudo não arruma desculpas",
+   "use": "Spoken meme \"Lula - O cracudo não arruma desculpas\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 16.7,
+   "bed": true,
+   "vulgar": true,
+   "page": "https://www.myinstants.com/en/instant/lula-o-cracudo-nao-arruma-desculpas-27169/",
+   "url": "https://www.myinstants.com/media/sounds/lula-o-cracudo-nao-arruma-desculpas.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "m-e-o-w-cat",
+   "file": "m-e-o-w-cat.mp3",
+   "title": "\"M e o w~\" cat",
+   "use": "Cute moment",
+   "when": [
+    "cat",
+    "cute",
+    "meow",
+    "tiktok"
+   ],
+   "duration": 1.881,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/m-e-o-w-82698/",
+   "url": "https://www.myinstants.com/media/sounds/m-e-o-w.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "maatari-oo-bhai",
+   "file": "maatari-oo-bhai.mp3",
+   "title": "Maatari oo bhai",
+   "use": "Spoken meme \"Maatari oo bhai\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 9.21,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/maatari-oo-bhai-65853/",
+   "url": "https://www.myinstants.com/media/sounds/maatari-oo-bhai.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "malupiton-aray-ko",
+   "file": "malupiton-aray-ko.mp3",
+   "title": "Malupiton ARAY KO!!",
+   "use": "Spoken meme \"Malupiton ARAY KO!!\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 4.52,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/malupiton-aray-ko-68557/",
+   "url": "https://www.myinstants.com/media/sounds/malupiton-aray-ko.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "man-screaming-bass-boosted",
+   "file": "man-screaming-bass-boosted.mp3",
+   "title": "man screaming bass boosted",
+   "use": "Shocked reaction, scream",
+   "when": [
+    "shock",
+    "scream"
+   ],
+   "duration": 10.39,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/man-screaming-bass-boosted-49117/",
+   "url": "https://www.myinstants.com/media/sounds/man-screaming-bass-boosted.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "man-shut-your-flashbang",
+   "file": "man-shut-your-flashbang.mp3",
+   "title": "Man shut your- *FLASHBANG*",
+   "use": "Shocked reaction, hit or slam, blinding reveal",
+   "when": [
+    "shock",
+    "impact",
+    "flashbang"
+   ],
+   "duration": 5.17,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/man-shut-your-flashbang-80589/",
+   "url": "https://www.myinstants.com/media/sounds/man-shut-your-flashbang.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "masti-dekho-bc-cid-dubbing",
+   "file": "masti-dekho-bc-cid-dubbing.mp3",
+   "title": "masti dekho bc, CID dubbing",
+   "use": "Spoken meme \"masti dekho bc, CID dubbing\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 1.55,
+   "bed": false,
+   "vulgar": true,
+   "page": "https://www.myinstants.com/en/instant/masti-dekho-bc-cid-dubbing-5688/",
+   "url": "https://www.myinstants.com/media/sounds/masti-dekho-bc-cid-dubbing.mp3",
+   "rights": "Likely copyrighted: CID (TV)"
+  },
+  {
+   "id": "meme",
+   "file": "meme.mp3",
+   "title": "Meme",
+   "use": "Spoken meme \"Meme\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 2.83,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/meme/",
+   "url": "https://www.myinstants.com/media/sounds/are-you-out-of-your-mind-greenscreen-change-quality-and-end-wont-cut-off_2.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "meme-click",
+   "file": "meme-click.mp3",
+   "title": "Meme Click",
+   "use": "Hard cut",
+   "when": [
+    "transition"
+   ],
+   "duration": 0.73,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/meme-click-4213/",
+   "url": "https://www.myinstants.com/media/sounds/meme-click.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "meme-mp3",
+   "file": "meme-mp3.mp3",
+   "title": "Meme mp3",
+   "use": "Fail or letdown",
+   "when": [
+    "fail"
+   ],
+   "duration": 10.09,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/meme-mp3-37545/",
+   "url": "https://www.myinstants.com/media/sounds/meme-de-creditos-finales_qHtIjyQ.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "meme-sleep",
+   "file": "meme-sleep.mp3",
+   "title": "meme sleep",
+   "use": "Boredom or sleep",
+   "when": [
+    "sleep"
+   ],
+   "duration": 7.08,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/meme-sleep-70579/",
+   "url": "https://www.myinstants.com/media/sounds/meme-sleep.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "meme-violin-sad-violin",
+   "file": "meme-violin-sad-violin.mp3",
+   "title": "meme violin (sad violin)",
+   "use": "Fail or letdown, mock sadness",
+   "when": [
+    "fail",
+    "sad"
+   ],
+   "duration": 4.44,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/meme-violin-sad-violin-1460/",
+   "url": "https://www.myinstants.com/media/sounds/meme-violin-sad-violin.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "memes",
+   "file": "memes.mp3",
+   "title": "memes",
+   "use": "Spoken meme \"memes\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 12.41,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/memes/",
+   "url": "https://www.myinstants.com/media/sounds/rap-dos-memes.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "meowrgh",
+   "file": "meowrgh.mp3",
+   "title": "meowrgh",
+   "use": "Awkward silence, cute moment",
+   "when": [
+    "awkward-silence",
+    "cute"
+   ],
+   "duration": 0.73,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/meowrgh-89411/",
+   "url": "https://www.myinstants.com/media/sounds/meowrgh.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "meri-jung-emotional",
+   "file": "meri-jung-emotional.mp3",
+   "title": "Meri jung Emotional",
+   "use": "Mock sadness",
+   "when": [
+    "sad"
+   ],
+   "duration": 9.15,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/meri-jung-emotional-42250/",
+   "url": "https://www.myinstants.com/media/sounds/meri-jung-emotional.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "metal-gear-alert-sound-effect",
+   "file": "metal-gear-alert-sound-effect.mp3",
+   "title": "metal gear alert sound effect",
+   "use": "Suspense or danger",
+   "when": [
+    "suspense"
+   ],
+   "duration": 1.1,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/metal-gear-alert-sound-effect-82026/",
+   "url": "https://www.myinstants.com/media/sounds/metal-gear-alert-sound-effect_XKoHReZ.mp3",
+   "rights": "Likely copyrighted: Metal Gear Solid"
+  },
+  {
+   "id": "metal-pipe-clang-short",
+   "file": "metal-pipe-clang-short.mp3",
+   "title": "Metal pipe clang (short)",
+   "use": "Loud object fail",
+   "when": [
+    "clang",
+    "fail",
+    "impact",
+    "metal-pipe"
+   ],
+   "duration": 2.786,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/metal-pipe-clang-80894/",
+   "url": "https://www.myinstants.com/media/sounds/metal-pipe-clang.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "metal-pipe-fall-meme",
+   "file": "metal-pipe-fall-meme.mp3",
+   "title": "metal pipe fall meme",
+   "use": "Fail or letdown, hit or slam",
+   "when": [
+    "fail",
+    "impact"
+   ],
+   "duration": 3.07,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/metal-pipe-fall-meme-44856/",
+   "url": "https://www.myinstants.com/media/sounds/metal-pipe-fall-meme.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "mi-bombo-with-fart",
+   "file": "mi-bombo-with-fart.mp3",
+   "title": "Mi bombo with fart",
+   "use": "Gross-out beat",
+   "when": [
+    "fart"
+   ],
+   "duration": 3.07,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/mi-bombo-with-fart-17009/",
+   "url": "https://www.myinstants.com/media/sounds/mi-bombo-with-fart.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "michael-dont-leave-me-here",
+   "file": "michael-dont-leave-me-here.mp3",
+   "title": "MICHAEL DONT LEAVE ME HERE",
+   "use": "Mock sadness",
+   "when": [
+    "sad"
+   ],
+   "duration": 8.19,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/michael-dont-leave-me-here-42269/",
+   "url": "https://www.myinstants.com/media/sounds/michael-dont-leave-me-here.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "michael-jackson-hee-hee",
+   "file": "michael-jackson-hee-hee.mp3",
+   "title": "Michael Jackson \"hee hee\"",
+   "use": "Cheeky win",
+   "when": [
+    "celebration",
+    "flex",
+    "hee-hee",
+    "mj",
+    "reaction"
+   ],
+   "duration": 1.423,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/michael-jackson-hee-hee-40277/",
+   "url": "https://www.myinstants.com/media/sounds/michael-jackson-hee-hee.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "millionaire-correct-sting",
+   "file": "millionaire-correct-sting.mp3",
+   "title": "Millionaire correct sting",
+   "use": "Correct",
+   "when": [
+    "correct",
+    "gameshow",
+    "millionaire",
+    "win"
+   ],
+   "duration": 7.681,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/correct-millionaire-82475/",
+   "url": "https://www.myinstants.com/media/sounds/correct_VsVqwRb.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "millionaire-question-sting",
+   "file": "millionaire-question-sting.mp3",
+   "title": "Millionaire question sting",
+   "use": "Big question",
+   "when": [
+    "gameshow",
+    "millionaire",
+    "question",
+    "tension"
+   ],
+   "duration": 60.264,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/question-millionaire-39541/",
+   "url": "https://www.myinstants.com/media/sounds/question3_2.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "minecraft-explosion-meme-sound-effect",
+   "file": "minecraft-explosion-meme-sound-effect.mp3",
+   "title": "Minecraft Explosion Meme Sound Effect",
+   "use": "Hit or slam",
+   "when": [
+    "impact"
+   ],
+   "duration": 2.12,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/minecraft-explosion-meme-sound-effect-48123/",
+   "url": "https://www.myinstants.com/media/sounds/minecraft-explosion-meme-sound-effect.mp3",
+   "rights": "Likely copyrighted: Minecraft"
+  },
+  {
+   "id": "mission-failed-we-ll-get-em-next-time",
+   "file": "mission-failed-we-ll-get-em-next-time.mp3",
+   "title": "\"Mission failed, we'll get em next time\"",
+   "use": "Failure",
+   "when": [
+    "fail",
+    "gaming",
+    "mission-failed",
+    "voice"
+   ],
+   "duration": 3.344,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/mission-failed-we-get-em-next-time-6737/",
+   "url": "https://www.myinstants.com/media/sounds/mission-failed-well-get-em-next-time-sound-effect-zxhixnbk.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "mistri-man-jao",
+   "file": "mistri-man-jao.mp3",
+   "title": "Mistri man jao",
+   "use": "Spoken meme \"Mistri man jao\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 16.72,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/mistri-man-jao-1202/",
+   "url": "https://www.myinstants.com/media/sounds/mistri-man-jao.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "mlg-air-horn",
+   "file": "mlg-air-horn.mp3",
+   "title": "MLG air horn",
+   "use": "Hype hit",
+   "when": [
+    "airhorn",
+    "celebration",
+    "hype",
+    "mlg"
+   ],
+   "duration": 2.966,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/mlg-air-horn/",
+   "url": "https://www.myinstants.com/media/sounds/mlg-airhorn.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "mr-stark-i-don-t-feel-so-good",
+   "file": "mr-stark-i-don-t-feel-so-good.mp3",
+   "title": "\"Mr. Stark, I don't feel so good\"",
+   "use": "Fading away",
+   "when": [
+    "dying",
+    "fade",
+    "marvel",
+    "sad"
+   ],
+   "duration": 2.709,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/mr-stark-i-dont-feel-so-good-spiderman-85562/",
+   "url": "https://www.myinstants.com/media/sounds/mr-stark-i-dont-feel-so-good-spiderman.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "mu-hehehe-cat-meme",
+   "file": "mu-hehehe-cat-meme.mp3",
+   "title": "Mu hehehe cat meme",
+   "use": "Laughing at something",
+   "when": [
+    "laugh"
+   ],
+   "duration": 9.85,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/mu-hehehe-cat-meme-68900/",
+   "url": "https://www.myinstants.com/media/sounds/mu-hehehe-cat-meme.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "my-name-is-jeff",
+   "file": "my-name-is-jeff.mp3",
+   "title": "\"My name is Jeff\"",
+   "use": "Self-intro",
+   "when": [
+    "22-jump-street",
+    "deadpan",
+    "introduce",
+    "jeff"
+   ],
+   "duration": 1.4,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/my-name-is-jeff/",
+   "url": "https://www.myinstants.com/media/sounds/ringtone_20.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "myinstantplay-com",
+   "file": "myinstantplay-com.mp3",
+   "title": "myinstantplay.com",
+   "use": "Spoken meme \"myinstantplay.com\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 0.66,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/myinstantplay-com-76266/",
+   "url": "https://www.myinstants.com/media/sounds/myinstantplay-com.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "naoya-hidoi-na",
+   "file": "naoya-hidoi-na.mp3",
+   "title": "Naoya Hidoi Na",
+   "use": "Spoken meme \"Naoya Hidoi Na\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 4.84,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/naoya-hidoi-na-89492/",
+   "url": "https://www.myinstants.com/media/sounds/naoya-hidoi-na.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "nelson-ha-ha",
+   "file": "nelson-ha-ha.mp3",
+   "title": "Nelson \"Ha-ha!\"",
+   "use": "Mock",
+   "when": [
+    "ha-ha",
+    "mocking",
+    "simpsons",
+    "voice",
+    "reaction"
+   ],
+   "duration": 1.28,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/nelson-muntz-haha-43880/",
+   "url": "https://www.myinstants.com/media/sounds/nelson_haha.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "netflix-ta-dum",
+   "file": "netflix-ta-dum.mp3",
+   "title": "Netflix \"ta-dum\"",
+   "use": "Cold open",
+   "when": [
+    "intro",
+    "netflix",
+    "opening",
+    "ta-dum"
+   ],
+   "duration": 4.063,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/netflix-intro-79459/",
+   "url": "https://www.myinstants.com/media/sounds/nouveau-jingle-netflix.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "never-gonna-give-you-up",
+   "file": "never-gonna-give-you-up.mp3",
+   "title": "Never Gonna Give You Up",
+   "use": "Rickroll",
+   "when": [
+    "80s",
+    "prank",
+    "rickroll",
+    "song"
+   ],
+   "duration": 8.815,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/rick-astley-never-gonna-give-you-up-21132/",
+   "url": "https://www.myinstants.com/media/sounds/rick-astley-never-gonna-give-you-up_kwsOmkT.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "no-meme",
+   "file": "no-meme.mp3",
+   "title": "NO, Meme",
+   "use": "Fail or letdown",
+   "when": [
+    "fail"
+   ],
+   "duration": 0.36,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/no-meme-85618/",
+   "url": "https://www.myinstants.com/media/sounds/no-meme.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "no-no-wait-wait",
+   "file": "no-no-wait-wait.mp3",
+   "title": "No no Wait Wait!",
+   "use": "Shocked reaction",
+   "when": [
+    "shock"
+   ],
+   "duration": 5.35,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/no-no-wait-wait-15822/",
+   "url": "https://www.myinstants.com/media/sounds/no-no-wait-wait.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "no-spider-meme",
+   "file": "no-spider-meme.mp3",
+   "title": "No Spider meme",
+   "use": "Spoken meme \"No Spider meme\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 5.02,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/no-spider-meme-85368/",
+   "url": "https://www.myinstants.com/media/sounds/no-spider-meme.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "nope",
+   "file": "nope.mp3",
+   "title": "\"Nope\"",
+   "use": "Refusal",
+   "when": [
+    "nope",
+    "refusal",
+    "short",
+    "voice",
+    "reaction"
+   ],
+   "duration": 0.369,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/nope/",
+   "url": "https://www.myinstants.com/media/sounds/engineer_no01_1.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "now-i-am-become-death-oppenheimer",
+   "file": "now-i-am-become-death-oppenheimer.mp3",
+   "title": "\"Now I am become death\" (Oppenheimer)",
+   "use": "Dramatic consequence",
+   "when": [
+    "destruction",
+    "dramatic",
+    "oppenheimer",
+    "voice"
+   ],
+   "duration": 4.97,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/now-i-am-become-death-the-destroyer-of-worlds-51339/",
+   "url": "https://www.myinstants.com/media/sounds/now-i-am-become-death-the-destroyer-of-worlds_oeRGahj.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "nuagghhhh-scream",
+   "file": "nuagghhhh-scream.mp3",
+   "title": "nuagghhhh scream",
+   "use": "Shocked reaction, scream",
+   "when": [
+    "shock",
+    "scream"
+   ],
+   "duration": 3.49,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/nuagghhhh-scream-41566/",
+   "url": "https://www.myinstants.com/media/sounds/nuagghhhh-scream_H3TDo14.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "o-que-que-c-arrumou-fortin",
+   "file": "o-que-que-c-arrumou-fortin.mp3",
+   "title": "o que que cê arrumou fortin",
+   "use": "Spoken meme \"o que que cê arrumou fortin\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 3.75,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/o-que-que-ce-arrumou-fortin-94137/",
+   "url": "https://www.myinstants.com/media/sounds/o-que-que-ce-arrumou-fortin.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "objection-ace-attorney",
+   "file": "objection-ace-attorney.mp3",
+   "title": "\"Objection!\" (Ace Attorney)",
+   "use": "Callout",
+   "when": [
+    "ace-attorney",
+    "argue",
+    "callout",
+    "objection"
+   ],
+   "duration": 1.489,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/objection/",
+   "url": "https://www.myinstants.com/media/sounds/phoenix-objection.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "ocean-meme",
+   "file": "ocean-meme.mp3",
+   "title": "Ocean meme",
+   "use": "Spoken meme \"Ocean meme\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 10.84,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/ocean-meme-81622/",
+   "url": "https://www.myinstants.com/media/sounds/ocean-meme.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "og-roblox-death-sound-effect-uhh-oof",
+   "file": "og-roblox-death-sound-effect-uhh-oof.mp3",
+   "title": "OG Roblox Death sound effect (uhh, oof)",
+   "use": "Fail or letdown, ending or elimination",
+   "when": [
+    "fail",
+    "ending"
+   ],
+   "duration": 0.31,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/og-roblox-death-sound-effect-uhh-oof-78522/",
+   "url": "https://www.myinstants.com/media/sounds/og-roblox-death-sound-effect-uhh-oof.mp3",
+   "rights": "Likely copyrighted: Roblox"
+  },
+  {
+   "id": "ogro-n-o-ciclope-meme",
+   "file": "ogro-n-o-ciclope-meme.mp3",
+   "title": "Ogro Não Ciclope Meme",
+   "use": "Spoken meme \"Ogro Não Ciclope Meme\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 24.25,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/ogro-nao-ciclope-meme-86080/",
+   "url": "https://www.myinstants.com/media/sounds/ogro-nao-ciclope-meme.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "oh-my-god-bro-oh-hell-nah",
+   "file": "oh-my-god-bro-oh-hell-nah.mp3",
+   "title": "\"Oh my god bro, oh hell nah\"",
+   "use": "Refusal reaction",
+   "when": [
+    "disbelief",
+    "hell-nah",
+    "refusal",
+    "voice",
+    "reaction"
+   ],
+   "duration": 10.797,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/oh-my-god-bro-oh-hell-nah-man-42939/",
+   "url": "https://www.myinstants.com/media/sounds/oh-my-god-bro-oh-hell-nah-man.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "oh-my-god-meme",
+   "file": "oh-my-god-meme.mp3",
+   "title": "Oh My God Meme",
+   "use": "Shocked reaction",
+   "when": [
+    "shock"
+   ],
+   "duration": 1.64,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/oh-my-god-meme-88573/",
+   "url": "https://www.myinstants.com/media/sounds/oh-my-god-meme.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "oh-no-no-no-no-laugh",
+   "file": "oh-no-no-no-no-laugh.mp3",
+   "title": "\"Oh no, no no no\" laugh",
+   "use": "Inevitable fail",
+   "when": [
+    "fail",
+    "laugh",
+    "oh-no",
+    "tiktok"
+   ],
+   "duration": 10.893,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/oh-no-no-no-laugh-56694/",
+   "url": "https://www.myinstants.com/media/sounds/oh-no-no-no-no-laugh.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "oh-no-no-no-tik-tok-song-sound-effect",
+   "file": "oh-no-no-no-tik-tok-song-sound-effect.mp3",
+   "title": "Oh No No No Tik Tok Song Sound Effect",
+   "use": "Absurd beat",
+   "when": [
+    "misc"
+   ],
+   "duration": 17.64,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/oh-no-no-no-tik-tok-song-sound-effect-63466/",
+   "url": "https://www.myinstants.com/media/sounds/oh-no-no-no-tik-tok-song-sound-effect.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "oh-shit-not-good-meme-for-using",
+   "file": "oh-shit-not-good-meme-for-using.mp3",
+   "title": "Oh shit! Not good meme for using",
+   "use": "Shocked reaction",
+   "when": [
+    "shock"
+   ],
+   "duration": 2.22,
+   "bed": false,
+   "vulgar": true,
+   "page": "https://www.myinstants.com/en/instant/oh-shit-not-good-meme-for-using-55654/",
+   "url": "https://www.myinstants.com/media/sounds/oh-shit-not-good-meme-for-using.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "oi-oi-oe-oi-a-eye-eye",
+   "file": "oi-oi-oe-oi-a-eye-eye.mp3",
+   "title": "oi oi oe oi a eye eye",
+   "use": "Spoken meme \"oi oi oe oi a eye eye\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 4.86,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/oi-oi-oe-oi-a-eye-eye-71473/",
+   "url": "https://www.myinstants.com/media/sounds/oi-oi-oe-oi-a-eye-eye.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "oiia-oiia-sound",
+   "file": "oiia-oiia-sound.mp3",
+   "title": "oiia oiia Sound",
+   "use": "Cute moment",
+   "when": [
+    "cute"
+   ],
+   "duration": 4.84,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/oiia-oiia-sound-92058/",
+   "url": "https://www.myinstants.com/media/sounds/oiia-oiia-sound.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "ok-m-me",
+   "file": "ok-m-me.mp3",
+   "title": "OK - Même",
+   "use": "Spoken meme \"OK - Même\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 0.73,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/ok-meme-79976/",
+   "url": "https://www.myinstants.com/media/sounds/okay-meme.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "okay-let-s-go",
+   "file": "okay-let-s-go.mp3",
+   "title": "Okay let’s go",
+   "use": "Win or hype",
+   "when": [
+    "victory"
+   ],
+   "duration": 7.74,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/okay-lets-go-99131/",
+   "url": "https://www.myinstants.com/media/sounds/meme-okay-lets-go.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "ola-ola-pasa-pasa-funk",
+   "file": "ola-ola-pasa-pasa-funk.mp3",
+   "title": "Ola ola pasa pasa Funk",
+   "use": "Chaotic meme music",
+   "when": [
+    "chaos-music"
+   ],
+   "duration": 13.33,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/ola-ola-pasa-pasa-funk-30591/",
+   "url": "https://www.myinstants.com/media/sounds/ola-ola-pasa-pasa-funk.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "old-church-bell-meme",
+   "file": "old-church-bell-meme.mp3",
+   "title": "Old Church Bell Meme",
+   "use": "Reveal",
+   "when": [
+    "reveal"
+   ],
+   "duration": 3.73,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/old-church-bell-meme-49205/",
+   "url": "https://www.myinstants.com/media/sounds/old-church-bell-meme.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "olha-quantos-veados",
+   "file": "olha-quantos-veados.mp3",
+   "title": "OLHA QUANTOS VEADOS",
+   "use": "Spoken meme \"OLHA QUANTOS VEADOS\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 7.71,
+   "bed": false,
+   "vulgar": true,
+   "page": "https://www.myinstants.com/en/instant/olha-quantos-veados-28068/",
+   "url": "https://www.myinstants.com/media/sounds/olha-quantos-veados.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "omae-wa-mou-shindeiru-nani",
+   "file": "omae-wa-mou-shindeiru-nani.mp3",
+   "title": "\"Omae wa mou shindeiru\" / NANI",
+   "use": "Doom anime",
+   "when": [
+    "already-dead",
+    "anime",
+    "nani",
+    "shock"
+   ],
+   "duration": 5.062,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/omae-wa-mou-shindeiru-nani-494/",
+   "url": "https://www.myinstants.com/media/sounds/nani_Pmxf5n3.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "omg-bruh-oh-hell-nah",
+   "file": "omg-bruh-oh-hell-nah.mp3",
+   "title": "omg bruh oh hell nah",
+   "use": "Spoken meme \"omg bruh oh hell nah\"; pick by name (confusion)",
+   "when": [
+    "confused",
+    "speech-meme"
+   ],
+   "duration": 9.98,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/omg-bruh-oh-hell-nah-1993/",
+   "url": "https://www.myinstants.com/media/sounds/omg-bruh-oh-hell-nah.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "one-little-pigeon",
+   "file": "one-little-pigeon.mp3",
+   "title": "One Little Pigeon🥵💥🔥💯",
+   "use": "Chaotic meme music",
+   "when": [
+    "chaos-music"
+   ],
+   "duration": 11.54,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/one-little-pigeon-87103/",
+   "url": "https://www.myinstants.com/media/sounds/one-little-pigeon_sfLA7zJ.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "outro-song",
+   "file": "outro-song.mp3",
+   "title": "outro song",
+   "use": "Chaotic meme music, ending or elimination",
+   "when": [
+    "chaos-music",
+    "ending"
+   ],
+   "duration": 18.57,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/outro-song-77850/",
+   "url": "https://www.myinstants.com/media/sounds/outro-song_oqu8zAg.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "owen-wilson-wow",
+   "file": "owen-wilson-wow.mp3",
+   "title": "Owen Wilson \"wow\"",
+   "use": "Impressed",
+   "when": [
+    "impressed",
+    "owen-wilson",
+    "voice",
+    "wow",
+    "reaction"
+   ],
+   "duration": 0.805,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/wow-owen-wilson-61924/",
+   "url": "https://www.myinstants.com/media/sounds/wao.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "pack-de-audios",
+   "file": "pack-de-audios.mp3",
+   "title": "Pack de audios",
+   "use": "Spoken meme \"Pack de audios\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 18.16,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/pack-de-audios-19695/",
+   "url": "https://www.myinstants.com/media/sounds/pack-de-audios.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "papoi-crocs",
+   "file": "papoi-crocs.mp3",
+   "title": "Papoi crocs",
+   "use": "Spoken meme \"Papoi crocs\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 10.19,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/papoi-crocs-91468/",
+   "url": "https://www.myinstants.com/media/sounds/papoi-crocs.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "patrickk",
+   "file": "patrickk.mp3",
+   "title": "PATRICKK",
+   "use": "Spoken meme \"PATRICKK\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 0.79,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/patrickk-89041/",
+   "url": "https://www.myinstants.com/media/sounds/patrickk.mp3",
+   "rights": "Likely copyrighted: SpongeBob"
+  },
+  {
+   "id": "pega-o-jack-estourado",
+   "file": "pega-o-jack-estourado.mp3",
+   "title": "PEGA O JACK ESTOURADO",
+   "use": "Spoken meme \"PEGA O JACK ESTOURADO\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 7.68,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/pega-o-jack-estourado-81725/",
+   "url": "https://www.myinstants.com/media/sounds/pega-o-jack-estourado.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "peppa-pig-boosted",
+   "file": "peppa-pig-boosted.mp3",
+   "title": "peppa pig BOOSTED",
+   "use": "Chaotic meme music",
+   "when": [
+    "chaos-music"
+   ],
+   "duration": 14.85,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/peppa-pig-boosted-11061/",
+   "url": "https://www.myinstants.com/media/sounds/peppa-pig-boosted.mp3",
+   "rights": "Likely copyrighted: Peppa Pig"
+  },
+  {
+   "id": "petrik-rabbit-meme",
+   "file": "petrik-rabbit-meme.mp3",
+   "title": "Petrik Rabbit Meme",
+   "use": "Spoken meme \"Petrik Rabbit Meme\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 3.49,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/petrik-rabbit-meme-32724/",
+   "url": "https://www.myinstants.com/media/sounds/petrik-rabbit-meme.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "pluh",
+   "file": "pluh.mp3",
+   "title": "\"Pluh\"",
+   "use": "Deadpan beat",
+   "when": [
+    "brainrot",
+    "deadpan",
+    "pluh",
+    "short",
+    "reaction"
+   ],
+   "duration": 0.809,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/pluh-38652/",
+   "url": "https://www.myinstants.com/media/sounds/pluh.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "price-is-right-losing-horn",
+   "file": "price-is-right-losing-horn.mp3",
+   "title": "Price Is Right losing horn",
+   "use": "Lost",
+   "when": [
+    "fail",
+    "gameshow",
+    "horn",
+    "lose"
+   ],
+   "duration": 5.068,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/the-price-is-right-losing-horn/",
+   "url": "https://www.myinstants.com/media/sounds/the-price-is-right-losing-horn.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "prowler-stalking-riser",
+   "file": "prowler-stalking-riser.mp3",
+   "title": "Prowler stalking riser",
+   "use": "Something sneaks up",
+   "when": [
+    "creepy",
+    "stalk",
+    "suspense",
+    "tiktok"
+   ],
+   "duration": 3.6,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/prowler-sound-effect-83389/",
+   "url": "https://www.myinstants.com/media/sounds/prowler-sound-effect_6bXErot.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "punch-effect",
+   "file": "punch-effect.mp3",
+   "title": "Punch Effect",
+   "use": "Hit or slam",
+   "when": [
+    "impact"
+   ],
+   "duration": 0.29,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/punch-effect-75919/",
+   "url": "https://www.myinstants.com/media/sounds/punch_u4LmMsr.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "punch-sound",
+   "file": "punch-sound.mp3",
+   "title": "Punch Sound",
+   "use": "Hit or slam",
+   "when": [
+    "impact"
+   ],
+   "duration": 0.58,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/punch-sound-86161/",
+   "url": "https://www.myinstants.com/media/sounds/punch-gaming-sound-effect-hd_RzlG1GE.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "que-dificil-me-la-pusiste-diablo",
+   "file": "que-dificil-me-la-pusiste-diablo.mp3",
+   "title": "Que dificil me la pusiste diablo",
+   "use": "Spoken meme \"Que dificil me la pusiste diablo\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 4.35,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/que-dificil-me-la-pusiste-diablo-63730/",
+   "url": "https://www.myinstants.com/media/sounds/que-dificil-me-la-pusiste-diablo.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "quer-saber-o-que-eu-tenho-pra-falar",
+   "file": "quer-saber-o-que-eu-tenho-pra-falar.mp3",
+   "title": "quer saber o que eu tenho pra falar",
+   "use": "Spoken meme \"quer saber o que eu tenho pra falar\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 6.47,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/quer-saber-o-que-eu-tenho-pra-falar-11386/",
+   "url": "https://www.myinstants.com/media/sounds/quer-saber-o-que-eu-tenho-pra-falar.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "rajpal-yadav-shock-meme",
+   "file": "rajpal-yadav-shock-meme.mp3",
+   "title": "RajPal Yadav SHOCK MEME",
+   "use": "Shocked reaction",
+   "when": [
+    "shock"
+   ],
+   "duration": 7.33,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/rajpal-yadav-shock-meme-59473/",
+   "url": "https://www.myinstants.com/media/sounds/rajpal-yadav-shock-meme.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "reverb-fart",
+   "file": "reverb-fart.mp3",
+   "title": "Reverb fart",
+   "use": "Over-the-top gross beat",
+   "when": [
+    "dramatic",
+    "fart",
+    "meme",
+    "reverb"
+   ],
+   "duration": 3.2,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/fart-with-reverb-17715/",
+   "url": "https://www.myinstants.com/media/sounds/fart-with-reverb.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "risadinha-de-ladr-o",
+   "file": "risadinha-de-ladr-o.mp3",
+   "title": "Risadinha de ladrão",
+   "use": "Laughing at something",
+   "when": [
+    "laugh"
+   ],
+   "duration": 1.71,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/risadinha-de-ladrao-8117/",
+   "url": "https://www.myinstants.com/media/sounds/sabe-porque-as-meninas-dao-maior-valor-na-risada-de-ladrao-mp3cut.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "rizz-sound-effect",
+   "file": "rizz-sound-effect.mp3",
+   "title": "Rizz sound effect",
+   "use": "Smooth flirt moment",
+   "when": [
+    "brainrot",
+    "flirt",
+    "rizz",
+    "smooth"
+   ],
+   "duration": 1.933,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/rizz-sound-effect-54189/",
+   "url": "https://www.myinstants.com/media/sounds/rizz-sound-effect.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "rizzbot-laugh",
+   "file": "rizzbot-laugh.mp3",
+   "title": "Rizzbot laugh",
+   "use": "Laughing at something",
+   "when": [
+    "laugh"
+   ],
+   "duration": 2.25,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/rizzbot-laugh-66507/",
+   "url": "https://www.myinstants.com/media/sounds/rizzbot-laugh.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "roblox-oof",
+   "file": "roblox-oof.mp3",
+   "title": "Roblox \"oof\"",
+   "use": "Small fail",
+   "when": [
+    "death",
+    "fail",
+    "gaming",
+    "oof",
+    "roblox",
+    "reaction"
+   ],
+   "duration": 1.0,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/roblox-oof/",
+   "url": "https://www.myinstants.com/media/sounds/roblox-death-sound_1.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "romanceeee-sting",
+   "file": "romanceeee-sting.mp3",
+   "title": "\"Romanceeee\" sting",
+   "use": "Romance moment",
+   "when": [
+    "crush",
+    "love",
+    "romance",
+    "sarcastic"
+   ],
+   "duration": 5.81,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/romanceeeeeeeeeeeeee-29042/",
+   "url": "https://www.myinstants.com/media/sounds/romanceeeeeeeeeeeeee.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "ronquidos-y-silbidos",
+   "file": "ronquidos-y-silbidos.mp3",
+   "title": "Ronquidos y silbidos",
+   "use": "Boredom or sleep",
+   "when": [
+    "sleep"
+   ],
+   "duration": 13.66,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/ronquidos-y-silbidos-47861/",
+   "url": "https://www.myinstants.com/media/sounds/ronquidos-y-silbidos.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "run-vine",
+   "file": "run-vine.mp3",
+   "title": "RUN vine",
+   "use": "Walking or running gag",
+   "when": [
+    "cartoon-walk"
+   ],
+   "duration": 8.03,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/run-vine/",
+   "url": "https://www.myinstants.com/media/sounds/run-vine-sound-effect.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "running-in-the-90s",
+   "file": "running-in-the-90s.mp3",
+   "title": "Running in the 90s",
+   "use": "Fast escape",
+   "when": [
+    "eurobeat",
+    "fast",
+    "initial-d",
+    "running"
+   ],
+   "duration": 12.199,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/running-in-the-90s/",
+   "url": "https://www.myinstants.com/media/sounds/running.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "s-xkintv-avday",
+   "file": "s-xkintv-avday.mp3",
+   "title": "S〇xkinTV AVday",
+   "use": "Spoken meme \"S〇xkinTV AVday\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 3.52,
+   "bed": false,
+   "vulgar": true,
+   "page": "https://www.myinstants.com/en/instant/s0xkintv-avday-95208/",
+   "url": "https://www.myinstants.com/media/sounds/s0xkintv-avday.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "sad-hamster-violin-meme",
+   "file": "sad-hamster-violin-meme.mp3",
+   "title": "Sad Hamster Violin Meme",
+   "use": "Fail or letdown, mock sadness",
+   "when": [
+    "fail",
+    "sad"
+   ],
+   "duration": 18.42,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/sad-hamster-violin-meme-71037/",
+   "url": "https://www.myinstants.com/media/sounds/sad-hamster-violin-meme.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "sad-meow-song",
+   "file": "sad-meow-song.mp3",
+   "title": "Sad meow song",
+   "use": "Sad moment",
+   "when": [
+    "cat",
+    "emotional",
+    "meme-music",
+    "sad"
+   ],
+   "duration": 25.039,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/sad-meow-song-88771/",
+   "url": "https://www.myinstants.com/media/sounds/sad-meow-song.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "sad-violin",
+   "file": "sad-violin.mp3",
+   "title": "Sad violin",
+   "use": "Mock sadness",
+   "when": [
+    "pity",
+    "sad",
+    "sarcastic",
+    "violin"
+   ],
+   "duration": 4.551,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/meme-violin-sad-violin-1460/",
+   "url": "https://www.myinstants.com/media/sounds/meme-violin-sad-violin.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "sai-do-grupo-petista",
+   "file": "sai-do-grupo-petista.mp3",
+   "title": "sai do grupo petista",
+   "use": "Spoken meme \"sai do grupo petista\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 14.41,
+   "bed": true,
+   "vulgar": true,
+   "page": "https://www.myinstants.com/en/instant/sai-do-grupo-petista-36034/",
+   "url": "https://www.myinstants.com/media/sounds/sai-do-grupo-petista.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "samsung-alarm-meme",
+   "file": "samsung-alarm-meme.mp3",
+   "title": "Samsung alarm meme_",
+   "use": "Message or alert",
+   "when": [
+    "notification"
+   ],
+   "duration": 12.56,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/samsung-alarm-meme-50693/",
+   "url": "https://www.myinstants.com/media/sounds/samsung-alarm-meme_FCtnrXA.mp3",
+   "rights": "Likely copyrighted: Samsung"
+  },
+  {
+   "id": "seinfeld-bass-riff-transition",
+   "file": "seinfeld-bass-riff-transition.mp3",
+   "title": "Seinfeld bass riff transition",
+   "use": "Scene change",
+   "when": [
+    "bass",
+    "seinfeld",
+    "sitcom",
+    "transition"
+   ],
+   "duration": 3.75,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/seinfeld-sitcom-transition-bass-riff-67-35338/",
+   "url": "https://www.myinstants.com/media/sounds/seinfeld-sitcom-transition-bass-riff-67.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "sexy-meme-song",
+   "file": "sexy-meme-song.mp3",
+   "title": "Sexy meme song",
+   "use": "Chaotic meme music",
+   "when": [
+    "chaos-music"
+   ],
+   "duration": 9.31,
+   "bed": false,
+   "vulgar": true,
+   "page": "https://www.myinstants.com/en/instant/sexy-meme-song-77051/",
+   "url": "https://www.myinstants.com/media/sounds/sexy-meme-song.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "shah-rukh-khan",
+   "file": "shah-rukh-khan.mp3",
+   "title": "Shah Rukh Khan",
+   "use": "Spoken meme \"Shah Rukh Khan\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 11.98,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/shah-rukh-khan-7895/",
+   "url": "https://www.myinstants.com/media/sounds/shah-rukh-khan.mp3",
+   "rights": "Likely copyrighted: Bollywood film"
+  },
+  {
+   "id": "sheesh",
+   "file": "sheesh.mp3",
+   "title": "\"Sheesh\"",
+   "use": "Impressed",
+   "when": [
+    "hype",
+    "impressed",
+    "sheesh",
+    "voice",
+    "reaction"
+   ],
+   "duration": 11.887,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/original-sheesh-92059/",
+   "url": "https://www.myinstants.com/media/sounds/original-sheesh.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "shocked-gasp-sting",
+   "file": "shocked-gasp-sting.mp3",
+   "title": "Shocked gasp sting",
+   "use": "Shocked reveal",
+   "when": [
+    "gasp",
+    "reveal",
+    "shock",
+    "surprise",
+    "reaction"
+   ],
+   "duration": 1.416,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/shocked-sound-37548/",
+   "url": "https://www.myinstants.com/media/sounds/shocked-sound-effect.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "shocked-sound",
+   "file": "shocked-sound.mp3",
+   "title": "Shocked sound",
+   "use": "Shocked reaction",
+   "when": [
+    "shock"
+   ],
+   "duration": 1.13,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/shocked-sound-37548/",
+   "url": "https://www.myinstants.com/media/sounds/shocked-sound-effect.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "shut-up-mom",
+   "file": "shut-up-mom.mp3",
+   "title": "\"Shut up, mom\"",
+   "use": "Annoyed retort",
+   "when": [
+    "annoyed",
+    "shut-up",
+    "teen",
+    "voice",
+    "reaction"
+   ],
+   "duration": 8.221,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/shut-up-mom-809/",
+   "url": "https://www.myinstants.com/media/sounds/shut-up-mom.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "si-meme-spiderman",
+   "file": "si-meme-spiderman.mp3",
+   "title": "Si meme spiderman",
+   "use": "Spoken meme \"Si meme spiderman\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 5.28,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/si-meme-spiderman-64747/",
+   "url": "https://www.myinstants.com/media/sounds/si-meme-spiderman.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "skibidi-toilet",
+   "file": "skibidi-toilet.mp3",
+   "title": "Skibidi toilet",
+   "use": "Gen-alpha chaos",
+   "when": [
+    "brainrot",
+    "gen-alpha",
+    "skibidi",
+    "song"
+   ],
+   "duration": 11.447,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/skibidi-toilet-69886/",
+   "url": "https://www.myinstants.com/media/sounds/skibidi-toilet.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "sktirin-gidin-lan-burdan",
+   "file": "sktirin-gidin-lan-burdan.mp3",
+   "title": "Sktirin gidin lan burdan",
+   "use": "Spoken meme \"Sktirin gidin lan burdan\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 12.59,
+   "bed": true,
+   "vulgar": true,
+   "page": "https://www.myinstants.com/en/instant/sktirin-gidin-lan-burdan-62235/",
+   "url": "https://www.myinstants.com/media/sounds/sktirin-gidin-lan-burdan_7nvQIDn.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "slap-sound-effect-funny-memes",
+   "file": "slap-sound-effect-funny-memes.mp3",
+   "title": "slap sound effect funny memes",
+   "use": "Hit or slam",
+   "when": [
+    "impact"
+   ],
+   "duration": 0.5,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/slap-sound-effect-funny-memes-29378/",
+   "url": "https://www.myinstants.com/media/sounds/slap-sound-effect-funny-memes.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "slap-sound-effect-no-copyright",
+   "file": "slap-sound-effect-no-copyright.mp3",
+   "title": "Slap Sound Effect No Copyright",
+   "use": "Hit or slam",
+   "when": [
+    "impact"
+   ],
+   "duration": 0.5,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/slap-sound-effect-no-copyright-97785/",
+   "url": "https://www.myinstants.com/media/sounds/slap-sound-effect-no-copyright.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "sleep-for-9-minutes-meme",
+   "file": "sleep-for-9-minutes-meme.mp3",
+   "title": "Sleep for 9 minutes meme",
+   "use": "Boredom or sleep",
+   "when": [
+    "sleep"
+   ],
+   "duration": 22.15,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/sleep-for-9-minutes-meme-94613/",
+   "url": "https://www.myinstants.com/media/sounds/sleep-for-9-minutes-meme.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "snapchat-message",
+   "file": "snapchat-message.mp3",
+   "title": "Snapchat message",
+   "use": "Spoken meme \"Snapchat message\"; pick by name (message or alert)",
+   "when": [
+    "notification",
+    "speech-meme"
+   ],
+   "duration": 0.18,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/snapchat-message-4240/",
+   "url": "https://www.myinstants.com/media/sounds/snapchat-message.mp3",
+   "rights": "Likely copyrighted: Snapchat"
+  },
+  {
+   "id": "snore-mimimimimimi",
+   "file": "snore-mimimimimimi.mp3",
+   "title": "*Snore* mimimimimimi",
+   "use": "Boredom or sleep",
+   "when": [
+    "sleep"
+   ],
+   "duration": 4.78,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/snore-mimimimimimi-76562/",
+   "url": "https://www.myinstants.com/media/sounds/snore-mimimimimimi.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "sound",
+   "file": "sound.mp3",
+   "title": "Звук фотоаппарата",
+   "use": "Message or alert",
+   "when": [
+    "notification"
+   ],
+   "duration": 0.62,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/zvuk-fotoapparata-61186/",
+   "url": "https://www.myinstants.com/media/sounds/zvuk-fotoapparata.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "sound-10",
+   "file": "sound-10.mp3",
+   "title": "うるさいわボケー",
+   "use": "Spoken meme \"うるさいわボケー\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 1.03,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/urusaiwaboke-25444/",
+   "url": "https://www.myinstants.com/media/sounds/urusaiwaboke_TLLxVe5.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "sound-11",
+   "file": "sound-11.mp3",
+   "title": "Кто пчелок уважает, кто к ним не пристает песня",
+   "use": "Chaotic meme music",
+   "when": [
+    "chaos-music"
+   ],
+   "duration": 18.95,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/kto-pchelok-uvazhaet-kto-k-nim-ne-pristaet-pesnia-27449/",
+   "url": "https://www.myinstants.com/media/sounds/kto-pchelok-uvazhaet-kto-k-nim-ne-pristaet-pesnia.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "sound-2",
+   "file": "sound-2.mp3",
+   "title": "Мишко уже крутил слоты",
+   "use": "Spoken meme \"Мишко уже крутил слоты\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 41.52,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/mishko-uzhe-krutil-sloty-33114/",
+   "url": "https://www.myinstants.com/media/sounds/mishko-uzhe-krutil-sloty.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "sound-3",
+   "file": "sound-3.mp3",
+   "title": "大納言あずき",
+   "use": "Absurd beat",
+   "when": [
+    "misc"
+   ],
+   "duration": 1.66,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/da-na-yan-azuki-4695/",
+   "url": "https://www.myinstants.com/media/sounds/da-na-yan-azuki_2CDzUji.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "sound-4",
+   "file": "sound-4.mp3",
+   "title": "Система поиска пи###са",
+   "use": "Spoken meme \"Система поиска пи###са\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 14.88,
+   "bed": true,
+   "vulgar": true,
+   "page": "https://www.myinstants.com/en/instant/sistema-poiska-pi-sa-62168/",
+   "url": "https://www.myinstants.com/media/sounds/sistema-poiska-pi-sa.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "sound-5",
+   "file": "sound-5.mp3",
+   "title": "Мелстрой новый год",
+   "use": "Spoken meme \"Мелстрой новый год\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 15.3,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/melstroi-novyi-god-19817/",
+   "url": "https://www.myinstants.com/media/sounds/melstroi-novyi-god.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "sound-6",
+   "file": "sound-6.mp3",
+   "title": "うんち！",
+   "use": "Gross-out beat",
+   "when": [
+    "fart"
+   ],
+   "duration": 0.95,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/unchi-60941/",
+   "url": "https://www.myinstants.com/media/sounds/unchi.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "sound-7",
+   "file": "sound-7.mp3",
+   "title": "えっ、ちょっと待って！嘘でしょ？嘘でしょ！？嘘でしょ！？？",
+   "use": "Shocked reaction",
+   "when": [
+    "shock"
+   ],
+   "duration": 6.44,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/etsu-chiyotsutodai-tsute-xu-deshiyo-xu-deshiyo-xu-deshiyo-70306/",
+   "url": "https://www.myinstants.com/media/sounds/etsu-chiyotsutodai-tsute-xu-deshiyo-xu-deshiyo-xu-deshiyo.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "sound-8",
+   "file": "sound-8.mp3",
+   "title": "Стрелочки перевёл и всё",
+   "use": "Spoken meme \"Стрелочки перевёл и всё\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 13.14,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/strelochki-pereviol-i-vsio-74988/",
+   "url": "https://www.myinstants.com/media/sounds/strelochki-pereviol-i-vsio.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "sound-9",
+   "file": "sound-9.mp3",
+   "title": "Эй приятель, ты что совсем тупой Ремикс",
+   "use": "Spoken meme \"Эй приятель, ты что совсем тупой Ремикс\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 14.83,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/ei-priiatel-ty-chto-sovsem-tupoi-remiks-99573/",
+   "url": "https://www.myinstants.com/media/sounds/ei-priiatel-ty-chto-sovsem-tupoi-remiks.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "spiderman-meme-song",
+   "file": "spiderman-meme-song.mp3",
+   "title": "spiderman meme song",
+   "use": "Chaotic meme music",
+   "when": [
+    "chaos-music"
+   ],
+   "duration": 12.4,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/spiderman-meme-song-37638/",
+   "url": "https://www.myinstants.com/media/sounds/spiderman-meme-song.mp3",
+   "rights": "Likely copyrighted: Spider-Man cartoon"
+  },
+  {
+   "id": "spiderman-meme-song-2-0",
+   "file": "spiderman-meme-song-2-0.mp3",
+   "title": "spiderman meme song 2.0",
+   "use": "Chaotic meme music",
+   "when": [
+    "chaos-music"
+   ],
+   "duration": 7.6,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/spiderman-meme-song-2-0-37980/",
+   "url": "https://www.myinstants.com/media/sounds/spiderman-meme-song-2-0.mp3",
+   "rights": "Likely copyrighted: Spider-Man cartoon"
+  },
+  {
+   "id": "sponge-bob-sad",
+   "file": "sponge-bob-sad.mp3",
+   "title": "sponge bob sad",
+   "use": "Fail or letdown, mock sadness",
+   "when": [
+    "fail",
+    "sad"
+   ],
+   "duration": 3.32,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/sponge-bob-sad-22309/",
+   "url": "https://www.myinstants.com/media/sounds/sponge-bob-sad.mp3",
+   "rights": "Likely copyrighted: SpongeBob"
+  },
+  {
+   "id": "spongebob-boowomp",
+   "file": "spongebob-boowomp.mp3",
+   "title": "SpongeBob \"boowomp\"",
+   "use": "Small letdown",
+   "when": [
+    "boowomp",
+    "letdown",
+    "sad",
+    "spongebob"
+   ],
+   "duration": 1.437,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/spongebob-boowomp-96031/",
+   "url": "https://www.myinstants.com/media/sounds/spongebob-boowomp.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "spongebob-fail-music",
+   "file": "spongebob-fail-music.mp3",
+   "title": "SpongeBob fail music",
+   "use": "Failure tag",
+   "when": [
+    "fail",
+    "sad",
+    "spongebob",
+    "trombone"
+   ],
+   "duration": 3.384,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/spongebob-fail-11236/",
+   "url": "https://www.myinstants.com/media/sounds/spongebob-fail.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "spongebob-laugh",
+   "file": "spongebob-laugh.mp3",
+   "title": "SpongeBob laugh",
+   "use": "Laugh",
+   "when": [
+    "cartoon",
+    "funny",
+    "laugh",
+    "spongebob",
+    "reaction"
+   ],
+   "duration": 5.921,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/spongebob-laugh-23766/",
+   "url": "https://www.myinstants.com/media/sounds/spongebob-laughing-sound-effect.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "squidward-walk-effect",
+   "file": "squidward-walk-effect.mp3",
+   "title": "squidward walk effect",
+   "use": "Hard cut, walking or running gag",
+   "when": [
+    "transition",
+    "cartoon-walk"
+   ],
+   "duration": 3.14,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/squidward-walk-effect-39222/",
+   "url": "https://www.myinstants.com/media/sounds/squidward-walk-effect.mp3",
+   "rights": "Likely copyrighted: SpongeBob"
+  },
+  {
+   "id": "subway-surfers-bass-boosted",
+   "file": "subway-surfers-bass-boosted.mp3",
+   "title": "SUBWAY SURFERS BASS BOOSTED",
+   "use": "Chaotic meme music",
+   "when": [
+    "chaos-music"
+   ],
+   "duration": 17.95,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/subway-surfers-bass-boosted-43944/",
+   "url": "https://www.myinstants.com/media/sounds/subway-surfers-bass-boosted.mp3",
+   "rights": "Likely copyrighted: Subway Surfers"
+  },
+  {
+   "id": "t-quieres-ser-el-6-de-mi-7",
+   "file": "t-quieres-ser-el-6-de-mi-7.mp3",
+   "title": "Tú quieres ser el 6 de mi 7",
+   "use": "Chaotic meme music",
+   "when": [
+    "chaos-music"
+   ],
+   "duration": 20.09,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/tu-quieres-ser-el-6-de-mi-7-98382/",
+   "url": "https://www.myinstants.com/media/sounds/tu-quieres-ser-el-6-de-mi-7.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "taco-bell-bong",
+   "file": "taco-bell-bong.mp3",
+   "title": "Taco Bell bong",
+   "use": "Abrupt beat",
+   "when": [
+    "bong",
+    "impact",
+    "meme",
+    "taco-bell"
+   ],
+   "duration": 1.858,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/taco-bell-bong-meme-mp3-28273/",
+   "url": "https://www.myinstants.com/media/sounds/taco-bell-bong-meme-mp3.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "taco-bell-boosted",
+   "file": "taco-bell-boosted.mp3",
+   "title": "Taco Bell BOOSTED",
+   "use": "Chaotic meme music",
+   "when": [
+    "chaos-music"
+   ],
+   "duration": 1.71,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/taco-bell-boosted-31744/",
+   "url": "https://www.myinstants.com/media/sounds/taco-bell-boosted.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "tactical-nuke-incoming",
+   "file": "tactical-nuke-incoming.mp3",
+   "title": "\"Tactical nuke incoming\"",
+   "use": "Incoming disaster",
+   "when": [
+    "incoming",
+    "mw2",
+    "nuke",
+    "warning"
+   ],
+   "duration": 9.563,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/tactical-nuke-incoming/",
+   "url": "https://www.myinstants.com/media/sounds/tactical-nuke.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "talking-speak-gibberish-00001",
+   "file": "talking-speak-gibberish-00001.mp3",
+   "title": "Talking Speak Gibberish 00001",
+   "use": "Spoken meme \"Talking Speak Gibberish 00001\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 8.87,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/talking-speak-gibberish-00001-64959/",
+   "url": "https://www.myinstants.com/media/sounds/talking-speak-gibberish-00001.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "that-s-what-she-said-michael-scott",
+   "file": "that-s-what-she-said-michael-scott.mp3",
+   "title": "\"That's what she said\" (Michael Scott)",
+   "use": "Innuendo",
+   "when": [
+    "innuendo",
+    "the-office",
+    "twss",
+    "voice"
+   ],
+   "duration": 2.322,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/michael-scott-thats-what-she-said-54255/",
+   "url": "https://www.myinstants.com/media/sounds/vid_20190911_004414_001-online-audio-converter.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "the-roooooook",
+   "file": "the-roooooook.mp3",
+   "title": "THE ROOOOOOOK",
+   "use": "Fail or letdown",
+   "when": [
+    "fail"
+   ],
+   "duration": 3.11,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/the-roooooook-73333/",
+   "url": "https://www.myinstants.com/media/sounds/the-roooooook.mp3",
+   "rights": "Likely copyrighted: Chess/'Rook' clip"
+  },
+  {
+   "id": "the-saxophones-getting-louder",
+   "file": "the-saxophones-getting-louder.mp3",
+   "title": "The Saxophones Getting Louder",
+   "use": "Chaotic meme music",
+   "when": [
+    "chaos-music"
+   ],
+   "duration": 31.88,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/the-saxophones-getting-louder-61232/",
+   "url": "https://www.myinstants.com/media/sounds/the-saxophones-getting-louder.mp3",
+   "rights": "Likely copyrighted: Epic Sax Guy"
+  },
+  {
+   "id": "thug-life-beat",
+   "file": "thug-life-beat.mp3",
+   "title": "Thug Life beat",
+   "use": "Cool flex",
+   "when": [
+    "cool",
+    "deal-with-it",
+    "flex",
+    "thug-life"
+   ],
+   "duration": 9.979,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/thug-life-instrumental/",
+   "url": "https://www.myinstants.com/media/sounds/snoop-dogg-base-instrumental-mp3cut.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "tiki-tiki-boosted-loud-asf",
+   "file": "tiki-tiki-boosted-loud-asf.mp3",
+   "title": "TIKI TIKI BOOSTED LOUD ASF",
+   "use": "Chaotic meme music",
+   "when": [
+    "chaos-music"
+   ],
+   "duration": 12.89,
+   "bed": true,
+   "vulgar": true,
+   "page": "https://www.myinstants.com/en/instant/tiki-tiki-boosted-loud-asf-82300/",
+   "url": "https://www.myinstants.com/media/sounds/tiki-tiki-boosted-loud-asf.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "titanic-flute-fail",
+   "file": "titanic-flute-fail.mp3",
+   "title": "Titanic flute fail",
+   "use": "Cringe performance",
+   "when": [
+    "cringe",
+    "fail",
+    "flute",
+    "titanic"
+   ],
+   "duration": 17.601,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/titanic-flute-fail-95915/",
+   "url": "https://www.myinstants.com/media/sounds/titanic-flute-fail.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "tmkc-mahavirwa-wala",
+   "file": "tmkc-mahavirwa-wala.mp3",
+   "title": "Tmkc Mahavirwa wala",
+   "use": "Spoken meme \"Tmkc Mahavirwa wala\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 5.46,
+   "bed": false,
+   "vulgar": true,
+   "page": "https://www.myinstants.com/en/instant/tmkc-mahavirwa-wala-99742/",
+   "url": "https://www.myinstants.com/media/sounds/tmkc-mahavirwa-wala.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "to-be-continued-jojo",
+   "file": "to-be-continued-jojo.mp3",
+   "title": "\"To Be Continued\" (JoJo)",
+   "use": "Freeze-frame ending",
+   "when": [
+    "cliffhanger",
+    "freeze-frame",
+    "jojo",
+    "to-be-continued"
+   ],
+   "duration": 10.92,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/to-be-continued-jojo/",
+   "url": "https://www.myinstants.com/media/sounds/untitled_1071.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "tom-jerry-scream",
+   "file": "tom-jerry-scream.mp3",
+   "title": "Tom & Jerry scream",
+   "use": "Cartoon pain",
+   "when": [
+    "cartoon",
+    "pain",
+    "scream",
+    "tom-and-jerry"
+   ],
+   "duration": 4.194,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/tom-jerry-big-scream-18589/",
+   "url": "https://www.myinstants.com/media/sounds/tom-jerry-big-scream.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "tuco-get-out",
+   "file": "tuco-get-out.mp3",
+   "title": "Tuco \"GET OUT\"",
+   "use": "Kick something out",
+   "when": [
+    "angry",
+    "breaking-bad",
+    "get-out",
+    "yell",
+    "reaction"
+   ],
+   "duration": 1.032,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/tuco-get-out-30566/",
+   "url": "https://www.myinstants.com/media/sounds/tuco-get-out.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "tunak-tunak-tun-indian-meme-song",
+   "file": "tunak-tunak-tun-indian-meme-song.mp3",
+   "title": "! tunak tunak tun indian meme song",
+   "use": "Chaotic meme music",
+   "when": [
+    "chaos-music"
+   ],
+   "duration": 17.74,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/tunak-tunak-tun-indian-meme-song-76025/",
+   "url": "https://www.myinstants.com/media/sounds/tunak-tunak-tun-indian-meme-song.mp3",
+   "rights": "Likely copyrighted: Daler Mehndi 'Tunak Tunak Tun'"
+  },
+  {
+   "id": "tuturu-steins-gate",
+   "file": "tuturu-steins-gate.mp3",
+   "title": "\"Tuturu\" (Steins;Gate)",
+   "use": "Cute hello",
+   "when": [
+    "anime",
+    "cute",
+    "greeting",
+    "tuturu"
+   ],
+   "duration": 1.199,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/tuturu/",
+   "url": "https://www.myinstants.com/media/sounds/tuturu_1.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "un-cafecito-riquito-riquito",
+   "file": "un-cafecito-riquito-riquito.mp3",
+   "title": "Un cafecito riquito riquito",
+   "use": "Spoken meme \"Un cafecito riquito riquito\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 4.46,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/un-cafecito-riquito-riquito-76469/",
+   "url": "https://www.myinstants.com/media/sounds/un-cafecito-riquito-riquito.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "undertaker-bell",
+   "file": "undertaker-bell.mp3",
+   "title": "Undertaker bell",
+   "use": "Ominous entrance",
+   "when": [
+    "bell",
+    "entrance",
+    "ominous",
+    "wwe"
+   ],
+   "duration": 4.206,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/the-undertaker-bell-30938/",
+   "url": "https://www.myinstants.com/media/sounds/undertakers-bell_2UwFCIe.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "va-pleurerr-ideecreuse",
+   "file": "va-pleurerr-ideecreuse.mp3",
+   "title": "va pleurerr ideecreuse",
+   "use": "Spoken meme \"va pleurerr ideecreuse\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 8.88,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/va-pleurerr-ideecreuse-93552/",
+   "url": "https://www.myinstants.com/media/sounds/va-pleurerr-ideecreuse.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "vine-boom",
+   "file": "vine-boom.mp3",
+   "title": "Vine Boom 💥",
+   "use": "Reveal, hit or slam, hard cut",
+   "when": [
+    "reveal",
+    "impact",
+    "transition"
+   ],
+   "duration": 0.87,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/vine-boom-62807/",
+   "url": "https://www.myinstants.com/media/sounds/vine-boom_YDQ8w79.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "vine-boom-meme",
+   "file": "vine-boom-meme.mp3",
+   "title": "Vine Boom (meme)",
+   "use": "Reveal, hit or slam, hard cut",
+   "when": [
+    "reveal",
+    "impact",
+    "transition"
+   ],
+   "duration": 1.15,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/vine-boom-meme-7639/",
+   "url": "https://www.myinstants.com/media/sounds/vine-boom-meme_cCCpxZG.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "violin-screech-meme",
+   "file": "violin-screech-meme.mp3",
+   "title": "Violin screech meme",
+   "use": "Spoken meme \"Violin screech meme\"; pick by name (shocked reaction)",
+   "when": [
+    "shock",
+    "speech-meme"
+   ],
+   "duration": 3.29,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/violin-screech-meme-67456/",
+   "url": "https://www.myinstants.com/media/sounds/violin-screech-meme.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "vsauce-music",
+   "file": "vsauce-music.mp3",
+   "title": "Vsauce music",
+   "use": "\"Or is it?\"",
+   "when": [
+    "mystery",
+    "question",
+    "thinking",
+    "vsauce"
+   ],
+   "duration": 7.2,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/vsauce-27471/",
+   "url": "https://www.myinstants.com/media/sounds/jake-chudnow-edited_y1t8j5q.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "wait-a-minute-who-are-you",
+   "file": "wait-a-minute-who-are-you.mp3",
+   "title": "\"Wait a minute, who are you?\"",
+   "use": "Stranger appears",
+   "when": [
+    "confused",
+    "voice",
+    "wait",
+    "who-are-you"
+   ],
+   "duration": 6.87,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/wait-a-minute-who-are-you-9653/",
+   "url": "https://www.myinstants.com/media/sounds/wait-a-minute-who-are-you.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "we-do-not-care-tiktok",
+   "file": "we-do-not-care-tiktok.mp3",
+   "title": "\"We do not care\" (TikTok)",
+   "use": "Dismissive",
+   "when": [
+    "dismissive",
+    "tiktok",
+    "voice",
+    "we-do-not-care"
+   ],
+   "duration": 12.768,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/we-do-not-care-tiktok-sound-45123/",
+   "url": "https://www.myinstants.com/media/sounds/we-do-not-care_phB0mEB.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "we-ll-be-right-back",
+   "file": "we-ll-be-right-back.mp3",
+   "title": "\"We'll be right back\"",
+   "use": "Cut away",
+   "when": [
+    "bumper",
+    "cut-away",
+    "fail",
+    "right-back"
+   ],
+   "duration": 4.493,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/well-be-right-back-21754/",
+   "url": "https://www.myinstants.com/media/sounds/well-be-right-back.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "wee-weee-weee",
+   "file": "wee-weee-weee.mp3",
+   "title": "wee weee weee",
+   "use": "Chaotic meme music",
+   "when": [
+    "chaos-music"
+   ],
+   "duration": 9.38,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/wee-weee-weee-1956/",
+   "url": "https://www.myinstants.com/media/sounds/weeeee_original_1193597514938524841.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "what-bottom-text-meme-sanctuary-guardian-s",
+   "file": "what-bottom-text-meme-sanctuary-guardian-s.mp3",
+   "title": "'What' Bottom Text Meme (Sanctuary Guardian) - S",
+   "use": "Confusion",
+   "when": [
+    "confused"
+   ],
+   "duration": 8.88,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/what-bottom-text-meme-sanctuary-guardian-s-24591/",
+   "url": "https://www.myinstants.com/media/sounds/what-bottom-text-meme-sanctuary-guardian-sound-effect-hd.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "what-da-dog-doin",
+   "file": "what-da-dog-doin.mp3",
+   "title": "what da dog doin",
+   "use": "Confusion",
+   "when": [
+    "confused"
+   ],
+   "duration": 1.09,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/what-da-dog-doin-35890/",
+   "url": "https://www.myinstants.com/media/sounds/yt1s_wU4BGgD.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "what-meme",
+   "file": "what-meme.mp3",
+   "title": "'What'meme",
+   "use": "Confusion",
+   "when": [
+    "confused"
+   ],
+   "duration": 0.47,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/whatmeme-95954/",
+   "url": "https://www.myinstants.com/media/sounds/what_JOcN7Y8.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "whatsapp-notification-sound-meme",
+   "file": "whatsapp-notification-sound-meme.mp3",
+   "title": "Whatsapp Notification Sound Meme",
+   "use": "Message or alert",
+   "when": [
+    "notification"
+   ],
+   "duration": 0.59,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/whatsapp-notification-sound-meme-54967/",
+   "url": "https://www.myinstants.com/media/sounds/whatsapp-notification-sound-meme.mp3",
+   "rights": "Likely copyrighted: WhatsApp"
+  },
+  {
+   "id": "wide-putin-meme",
+   "file": "wide-putin-meme.mp3",
+   "title": "WIDE PUTIN MEME",
+   "use": "Spoken meme \"WIDE PUTIN MEME\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 7.28,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/wide-putin-meme-6467/",
+   "url": "https://www.myinstants.com/media/sounds/my-movie-6_0RlWMvM.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "windows-error-sound",
+   "file": "windows-error-sound.mp3",
+   "title": "Windows Error Sound",
+   "use": "Fail or letdown, message or alert",
+   "when": [
+    "fail",
+    "notification"
+   ],
+   "duration": 0.79,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/windows-error-sound-33529/",
+   "url": "https://www.myinstants.com/media/sounds/windows-error-sound_9PcNR0C.mp3",
+   "rights": "Likely copyrighted: Microsoft Windows"
+  },
+  {
+   "id": "wow-anime-meme",
+   "file": "wow-anime-meme.mp3",
+   "title": "Wow Anime meme",
+   "use": "Win or hype",
+   "when": [
+    "victory"
+   ],
+   "duration": 2.71,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/wow-anime-meme-55752/",
+   "url": "https://www.myinstants.com/media/sounds/anime-wow-sound-effect-mp3cut.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "wow-anime-voice-accent",
+   "file": "wow-anime-voice-accent.mp3",
+   "title": "\"Wow!\" (anime voice accent)",
+   "use": "Shocked reaction, win or hype",
+   "when": [
+    "shock",
+    "victory"
+   ],
+   "duration": 1.53,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/wow-anime-voice-accent-54170/",
+   "url": "https://www.myinstants.com/media/sounds/wow-anime-voice-accent.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "x-files-theme-whistle",
+   "file": "x-files-theme-whistle.mp3",
+   "title": "X-Files theme whistle",
+   "use": "Something's off",
+   "when": [
+    "eerie",
+    "mystery",
+    "suspicious",
+    "x-files"
+   ],
+   "duration": 14.864,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/x-files/",
+   "url": "https://www.myinstants.com/media/sounds/expedientes-secretos-x-musica22.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "yaaayy-children",
+   "file": "yaaayy-children.mp3",
+   "title": "YAAAYY CHILDREN!!!!",
+   "use": "Win or hype",
+   "when": [
+    "victory"
+   ],
+   "duration": 3.96,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/yaaayy-children-34718/",
+   "url": "https://www.myinstants.com/media/sounds/children-yaysound-effect.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "yohohoho-niche",
+   "file": "yohohoho-niche.mp3",
+   "title": "yohohoho niche",
+   "use": "Spoken meme \"yohohoho niche\"; pick by name",
+   "when": [
+    "speech-meme"
+   ],
+   "duration": 11.77,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/yohohoho-niche-62610/",
+   "url": "https://www.myinstants.com/media/sounds/yohohoho-niche_whZiuZC.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "you-re-beautiful-hd",
+   "file": "you-re-beautiful-hd.mp3",
+   "title": "You're Beautiful HD",
+   "use": "Absurd beat",
+   "when": [
+    "misc"
+   ],
+   "duration": 59.05,
+   "bed": true,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/youre-beautiful-hd-50238/",
+   "url": "https://www.myinstants.com/media/sounds/youre-beautiful-hd.mp3",
+   "rights": "Likely copyrighted: James Blunt song"
+  },
+  {
+   "id": "you-ve-got-mail",
+   "file": "you-ve-got-mail.mp3",
+   "title": "\"You've got mail\"",
+   "use": "Message arrives",
+   "when": [
+    "aol",
+    "mail",
+    "nostalgia",
+    "notification"
+   ],
+   "duration": 0.9,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/youve-got-mail/",
+   "url": "https://www.myinstants.com/media/sounds/yougotmail.mp3",
+   "rights": "User upload; source and rights unknown"
+  },
+  {
+   "id": "yui-hirasawa-yahooo",
+   "file": "yui-hirasawa-yahooo.mp3",
+   "title": "Yui Hirasawa - Yahooo",
+   "use": "Laughing at something, win or hype, cute moment",
+   "when": [
+    "laugh",
+    "victory",
+    "cute"
+   ],
+   "duration": 1.06,
+   "bed": false,
+   "vulgar": false,
+   "page": "https://www.myinstants.com/en/instant/yui-hirasawa-yahooo-97951/",
+   "url": "https://www.myinstants.com/media/sounds/yui-hirasawa-yahooo.mp3",
+   "rights": "Likely copyrighted: K-On! (anime)"
+  }
+ ]
+}

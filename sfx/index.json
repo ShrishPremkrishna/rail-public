@@ -1,0 +1,548 @@
+{
+ "note": "27 Kenney sound effects, CC0 1.0: free for any use, no credit needed (optional: \"Sound effects by Kenney (www.kenney.nl), CC0\"). Files are byte-identical to Kenney's Interface Sounds and Impact Sounds 1.0 archives. peak_db/mean_db are dBFS.",
+ "sounds": [
+  {
+   "id": "pop-soft",
+   "file": "pop-soft.ogg",
+   "use": "Soft pop when a caption, emoji or sticker appears",
+   "when": [
+    "pop",
+    "appear",
+    "caption",
+    "sticker",
+    "ui"
+   ],
+   "duration": 0.191,
+   "lufs": -17.3,
+   "true_peak": -1.1,
+   "bytes": 6411,
+   "sha256": "4ac4d1cef7e936965cbf795852ca2020300b9e2ba7daa59f2bf4f1f7bf416218",
+   "license": "CC0-1.0",
+   "license_file": "LICENSES/kenney-interface-sounds-License.txt",
+   "source": "https://kenney.nl/assets/interface-sounds"
+  },
+  {
+   "id": "pop-pluck",
+   "file": "pop-pluck.ogg",
+   "use": "Bright pluck for list items or text popping in one by one",
+   "when": [
+    "pop",
+    "pluck",
+    "list",
+    "text",
+    "bright"
+   ],
+   "duration": 0.165,
+   "lufs": -16.3,
+   "true_peak": 1.0,
+   "bytes": 6941,
+   "sha256": "c977fe249ff42d1c93a552b33abc13a8399df3879fa510475426e5c4bbac1da9",
+   "license": "CC0-1.0",
+   "license_file": "LICENSES/kenney-interface-sounds-License.txt",
+   "source": "https://kenney.nl/assets/interface-sounds"
+  },
+  {
+   "id": "click",
+   "file": "click.ogg",
+   "use": "Mouse/UI click for screen recordings and cursor taps",
+   "when": [
+    "click",
+    "mouse",
+    "tap",
+    "screen-recording",
+    "ui"
+   ],
+   "duration": 0.1,
+   "lufs": -25.7,
+   "true_peak": -1.2,
+   "bytes": 4876,
+   "sha256": "ccfb7fa0cccdd9faec0eb16033c732b1e308d139d80f799161495d58f7adcdb9",
+   "license": "CC0-1.0",
+   "license_file": "LICENSES/kenney-interface-sounds-License.txt",
+   "source": "https://kenney.nl/assets/interface-sounds"
+  },
+  {
+   "id": "tick",
+   "file": "tick.ogg",
+   "use": "Tiny tick for counters, typing beats and fast cuts",
+   "when": [
+    "tick",
+    "counter",
+    "typing",
+    "beat",
+    "fast-cut"
+   ],
+   "duration": 0.055,
+   "lufs": -12.7,
+   "true_peak": -0.7,
+   "bytes": 5031,
+   "sha256": "0253d5f7d8d2afbbc370eac2a4539bb844239f0c98343e516d376b137c06d27c",
+   "license": "CC0-1.0",
+   "license_file": "LICENSES/kenney-interface-sounds-License.txt",
+   "source": "https://kenney.nl/assets/interface-sounds"
+  },
+  {
+   "id": "swoosh-expand",
+   "file": "swoosh-expand.ogg",
+   "use": "Short rising swoosh for zoom-in, scale-up or an element sliding in",
+   "when": [
+    "swoosh",
+    "whoosh",
+    "transition",
+    "zoom-in",
+    "enter"
+   ],
+   "duration": 0.38,
+   "lufs": -14.9,
+   "true_peak": -0.9,
+   "bytes": 11618,
+   "sha256": "f050b3bb77cb0b901bc8df43d2cc1872c353aebae10b4030cf8ae681726ad343",
+   "license": "CC0-1.0",
+   "license_file": "LICENSES/kenney-interface-sounds-License.txt",
+   "source": "https://kenney.nl/assets/interface-sounds"
+  },
+  {
+   "id": "swoosh-collapse",
+   "file": "swoosh-collapse.ogg",
+   "use": "Matching falling swoosh for zoom-out, scale-down or an element leaving",
+   "when": [
+    "swoosh",
+    "whoosh",
+    "transition",
+    "zoom-out",
+    "exit"
+   ],
+   "duration": 0.38,
+   "lufs": -14.9,
+   "true_peak": -1.0,
+   "bytes": 11292,
+   "sha256": "39d7c47855b9642f43548b7b132c20e20a1490c7eb13d10008c32fcb24da19f8",
+   "license": "CC0-1.0",
+   "license_file": "LICENSES/kenney-interface-sounds-License.txt",
+   "source": "https://kenney.nl/assets/interface-sounds"
+  },
+  {
+   "id": "glitch",
+   "file": "glitch.ogg",
+   "use": "Very short digital glitch stab for jump cuts and glitch transitions",
+   "when": [
+    "glitch",
+    "digital",
+    "jump-cut",
+    "transition",
+    "stab"
+   ],
+   "duration": 0.03,
+   "lufs": -11.7,
+   "true_peak": -0.9,
+   "bytes": 5473,
+   "sha256": "1da06a2e63ce131f5e0316ca27c75fc0d672db7a8f9b986c70693f2bd992eabc",
+   "license": "CC0-1.0",
+   "license_file": "LICENSES/kenney-interface-sounds-License.txt",
+   "source": "https://kenney.nl/assets/interface-sounds"
+  },
+  {
+   "id": "ding-success",
+   "file": "ding-success.ogg",
+   "use": "Pleasant chime for a win, a correct answer or a finished step",
+   "when": [
+    "ding",
+    "chime",
+    "success",
+    "correct",
+    "win",
+    "reaction"
+   ],
+   "duration": 0.539,
+   "lufs": -13.3,
+   "true_peak": -0.9,
+   "bytes": 14169,
+   "sha256": "33b17a9a9a2397c62b285c52c33a907fdffb476909c99e42dde603f6a7a8b12c",
+   "license": "CC0-1.0",
+   "license_file": "LICENSES/kenney-interface-sounds-License.txt",
+   "source": "https://kenney.nl/assets/interface-sounds"
+  },
+  {
+   "id": "ding-short",
+   "file": "ding-short.ogg",
+   "use": "Short confirm chime for checkmarks and ticked list items",
+   "when": [
+    "ding",
+    "chime",
+    "confirm",
+    "checkmark"
+   ],
+   "duration": 0.29,
+   "lufs": -11.9,
+   "true_peak": -0.9,
+   "bytes": 8968,
+   "sha256": "063564703b6094d70718a3e787a55cc9141611e4ecd6b6637f8828f79b4a8c3a",
+   "license": "CC0-1.0",
+   "license_file": "LICENSES/kenney-interface-sounds-License.txt",
+   "source": "https://kenney.nl/assets/interface-sounds"
+  },
+  {
+   "id": "wrong-buzz",
+   "file": "wrong-buzz.ogg",
+   "use": "Buzz for a wrong answer, fail or \"nope\" moment",
+   "when": [
+    "buzzer",
+    "wrong",
+    "fail",
+    "nope",
+    "reaction",
+    "meme"
+   ],
+   "duration": 0.5,
+   "lufs": -19.8,
+   "true_peak": -0.8,
+   "bytes": 8288,
+   "sha256": "a97513d7fd2b12b1210c423be943b4c1ab0e899b11db95855e9b74836e646ae0",
+   "license": "CC0-1.0",
+   "license_file": "LICENSES/kenney-interface-sounds-License.txt",
+   "source": "https://kenney.nl/assets/interface-sounds"
+  },
+  {
+   "id": "error-blip",
+   "file": "error-blip.ogg",
+   "use": "Short error blip for a small mistake or denied action",
+   "when": [
+    "error",
+    "blip",
+    "mistake",
+    "denied"
+   ],
+   "duration": 0.139,
+   "lufs": -21.6,
+   "true_peak": -0.9,
+   "bytes": 9215,
+   "sha256": "eba17ecb2a426bfd4a8a6acff5f8a86202b6424a77af0fd842e37809a1ab6d81",
+   "license": "CC0-1.0",
+   "license_file": "LICENSES/kenney-interface-sounds-License.txt",
+   "source": "https://kenney.nl/assets/interface-sounds"
+  },
+  {
+   "id": "question-hmm",
+   "file": "question-hmm.ogg",
+   "use": "Curious \"hmm?\" tone for a question, confusion or a plot twist setup",
+   "when": [
+    "question",
+    "hmm",
+    "confused",
+    "curious",
+    "reaction",
+    "meme"
+   ],
+   "duration": 0.491,
+   "lufs": -9.6,
+   "true_peak": -0.9,
+   "bytes": 11700,
+   "sha256": "abb8f9e4eb2071491b0b15f84ee302386b1847609310c1b000ae174639a6cc5a",
+   "license": "CC0-1.0",
+   "license_file": "LICENSES/kenney-interface-sounds-License.txt",
+   "source": "https://kenney.nl/assets/interface-sounds"
+  },
+  {
+   "id": "bong",
+   "file": "bong.ogg",
+   "use": "Quick comic bong on a punchline or a silly realisation",
+   "when": [
+    "bong",
+    "comic",
+    "punchline",
+    "silly",
+    "reaction",
+    "meme"
+   ],
+   "duration": 0.123,
+   "lufs": -17.3,
+   "true_peak": -0.9,
+   "bytes": 4848,
+   "sha256": "d21d0f0b782445db579d11e2506b24cd1ac9d664ee33aeaf807761aa7b6fd710",
+   "license": "CC0-1.0",
+   "license_file": "LICENSES/kenney-interface-sounds-License.txt",
+   "source": "https://kenney.nl/assets/interface-sounds"
+  },
+  {
+   "id": "scratch-stop",
+   "file": "scratch-stop.ogg",
+   "use": "Short scratchy stab for an abrupt stop or freeze-frame (not a vinyl record scratch)",
+   "when": [
+    "scratch",
+    "stop",
+    "freeze-frame",
+    "abrupt"
+   ],
+   "duration": 0.325,
+   "lufs": -17.9,
+   "true_peak": -1.0,
+   "bytes": 16478,
+   "sha256": "26009c67ef90ee7a5a2bc458ef9e7f5a9da83da9397a830cff9e4a1813914687",
+   "license": "CC0-1.0",
+   "license_file": "LICENSES/kenney-interface-sounds-License.txt",
+   "source": "https://kenney.nl/assets/interface-sounds"
+  },
+  {
+   "id": "sparkle",
+   "file": "sparkle.ogg",
+   "use": "Glassy shimmer for a reveal, shine or \"clean\" result",
+   "when": [
+    "sparkle",
+    "shine",
+    "reveal",
+    "glass",
+    "magic"
+   ],
+   "duration": 0.692,
+   "lufs": -14.5,
+   "true_peak": 0.4,
+   "bytes": 8323,
+   "sha256": "2379b58f953e3d86982aa8cddcae763022c6258e9820171bf905ce58b4e97766",
+   "license": "CC0-1.0",
+   "license_file": "LICENSES/kenney-interface-sounds-License.txt",
+   "source": "https://kenney.nl/assets/interface-sounds"
+  },
+  {
+   "id": "switch",
+   "file": "switch.ogg",
+   "use": "Switch flip for before/after, light/dark or scene toggles",
+   "when": [
+    "switch",
+    "toggle",
+    "before-after",
+    "scene-change"
+   ],
+   "duration": 0.611,
+   "lufs": -21.8,
+   "true_peak": -0.9,
+   "bytes": 7097,
+   "sha256": "6fc395be2ad1f99ce318a5d28f98fb76dbeb676d83a0b28239d8c1fb90736180",
+   "license": "CC0-1.0",
+   "license_file": "LICENSES/kenney-interface-sounds-License.txt",
+   "source": "https://kenney.nl/assets/interface-sounds"
+  },
+  {
+   "id": "punch-heavy",
+   "file": "punch-heavy.ogg",
+   "use": "Heavy punch hit for slamming text or a dramatic beat",
+   "when": [
+    "punch",
+    "hit",
+    "impact",
+    "slam",
+    "dramatic",
+    "emphasis"
+   ],
+   "duration": 0.649,
+   "lufs": -17.8,
+   "true_peak": -1.0,
+   "bytes": 11617,
+   "sha256": "b33a8f14068aec24ec69ba85e5e87fdc41228975f6a1a3e44a6e7d6fc3d9f8d8",
+   "license": "CC0-1.0",
+   "license_file": "LICENSES/kenney-impact-sounds-License.txt",
+   "source": "https://kenney.nl/assets/impact-sounds"
+  },
+  {
+   "id": "punch-medium",
+   "file": "punch-medium.ogg",
+   "use": "Lighter punch for quick emphasis on each word or cut",
+   "when": [
+    "punch",
+    "hit",
+    "impact",
+    "emphasis"
+   ],
+   "duration": 0.431,
+   "lufs": -16.6,
+   "true_peak": -1.1,
+   "bytes": 8800,
+   "sha256": "486988aa2d6440ffc4c62a0e8ccf3c23673ba84424bd4723378d451b7255eb5c",
+   "license": "CC0-1.0",
+   "license_file": "LICENSES/kenney-impact-sounds-License.txt",
+   "source": "https://kenney.nl/assets/impact-sounds"
+  },
+  {
+   "id": "bell-bonk",
+   "file": "bell-bonk.ogg",
+   "use": "Bell clang for a dumb mistake, a bonk or a \"wake up\" moment",
+   "when": [
+    "bell",
+    "bonk",
+    "clang",
+    "mistake",
+    "comic",
+    "reaction",
+    "meme"
+   ],
+   "duration": 0.697,
+   "lufs": -22.1,
+   "true_peak": -0.8,
+   "bytes": 9252,
+   "sha256": "a4171ed1a4a17fb858a38de1c59b5b42e50d8f046c525706c0e3ac8671f189f5",
+   "license": "CC0-1.0",
+   "license_file": "LICENSES/kenney-impact-sounds-License.txt",
+   "source": "https://kenney.nl/assets/impact-sounds"
+  },
+  {
+   "id": "bell-ring-long",
+   "file": "bell-ring-long.ogg",
+   "use": "Long ringing bell for a knockout, round end or big dramatic pause",
+   "when": [
+    "bell",
+    "ring",
+    "knockout",
+    "dramatic",
+    "pause"
+   ],
+   "duration": 1.48,
+   "lufs": -24.6,
+   "true_peak": -1.1,
+   "bytes": 13915,
+   "sha256": "94b8bb5f2d43ab65e4bcc32b28562416e9bc2c51d9fd4be1e333660ee52f977f",
+   "license": "CC0-1.0",
+   "license_file": "LICENSES/kenney-impact-sounds-License.txt",
+   "source": "https://kenney.nl/assets/impact-sounds"
+  },
+  {
+   "id": "glass-shatter",
+   "file": "glass-shatter.ogg",
+   "use": "Glass break when something goes wrong or expectations shatter",
+   "when": [
+    "glass",
+    "shatter",
+    "break",
+    "fail",
+    "dramatic",
+    "reaction"
+   ],
+   "duration": 0.429,
+   "lufs": -24.6,
+   "true_peak": -1.0,
+   "bytes": 8946,
+   "sha256": "58686e0e562612cc566791844a10e269f8d1921f4766c14ba43976fd0a429f4e",
+   "license": "CC0-1.0",
+   "license_file": "LICENSES/kenney-impact-sounds-License.txt",
+   "source": "https://kenney.nl/assets/impact-sounds"
+  },
+  {
+   "id": "metal-clang",
+   "file": "metal-clang.ogg",
+   "use": "Heavy metal clang for a hard hit or a falling-object gag",
+   "when": [
+    "metal",
+    "clang",
+    "hit",
+    "fall",
+    "comic"
+   ],
+   "duration": 0.359,
+   "lufs": -23.1,
+   "true_peak": -1.1,
+   "bytes": 7279,
+   "sha256": "83554049f81f4db9209379e103c30bfa63f65c42189a03f300b045c2c82e23ae",
+   "license": "CC0-1.0",
+   "license_file": "LICENSES/kenney-impact-sounds-License.txt",
+   "source": "https://kenney.nl/assets/impact-sounds"
+  },
+  {
+   "id": "thud",
+   "file": "thud.ogg",
+   "use": "Soft heavy thud for a landing, a drop or a flop",
+   "when": [
+    "thud",
+    "drop",
+    "land",
+    "flop",
+    "impact"
+   ],
+   "duration": 0.505,
+   "lufs": -15.8,
+   "true_peak": -0.9,
+   "bytes": 6570,
+   "sha256": "49e7ca88743fca974bb8676ea138b751cfd8f9033b5e7af8736c2a215d6edbc1",
+   "license": "CC0-1.0",
+   "license_file": "LICENSES/kenney-impact-sounds-License.txt",
+   "source": "https://kenney.nl/assets/impact-sounds"
+  },
+  {
+   "id": "plate-crash",
+   "file": "plate-crash.ogg",
+   "use": "Dish crash for chaos or something breaking off-screen",
+   "when": [
+    "crash",
+    "plate",
+    "dish",
+    "chaos",
+    "break"
+   ],
+   "duration": 0.489,
+   "lufs": -20.8,
+   "true_peak": -0.8,
+   "bytes": 10032,
+   "sha256": "112d4f93ddcc370b410630f971c0f5d991856102da9c76bc5c5540d388e75aaa",
+   "license": "CC0-1.0",
+   "license_file": "LICENSES/kenney-impact-sounds-License.txt",
+   "source": "https://kenney.nl/assets/impact-sounds"
+  },
+  {
+   "id": "tin-clunk",
+   "file": "tin-clunk.ogg",
+   "use": "Comic tin-can clunk for awkward or clumsy moments",
+   "when": [
+    "tin",
+    "clunk",
+    "comic",
+    "clumsy",
+    "awkward"
+   ],
+   "duration": 0.159,
+   "lufs": -19.4,
+   "true_peak": -1.0,
+   "bytes": 6509,
+   "sha256": "f4bbee66ca191ec744b84fc07ac9ed2a6fda955d51cfed8360f12b62815d3cbd",
+   "license": "CC0-1.0",
+   "license_file": "LICENSES/kenney-impact-sounds-License.txt",
+   "source": "https://kenney.nl/assets/impact-sounds"
+  },
+  {
+   "id": "wood-knock",
+   "file": "wood-knock.ogg",
+   "use": "Wooden knock for beat accents, door knocks or \"knock knock\" cues",
+   "when": [
+    "wood",
+    "knock",
+    "beat",
+    "door",
+    "accent"
+   ],
+   "duration": 0.313,
+   "lufs": -19.2,
+   "true_peak": -0.9,
+   "bytes": 6233,
+   "sha256": "15ff82332f342c30e469215539e1cc57e11b221aa2cf7e11e811d313a9927f3d",
+   "license": "CC0-1.0",
+   "license_file": "LICENSES/kenney-impact-sounds-License.txt",
+   "source": "https://kenney.nl/assets/impact-sounds"
+  },
+  {
+   "id": "footstep-wood",
+   "file": "footstep-wood.ogg",
+   "use": "Single footstep on wood for sneaking or tiptoe gags (layer and repeat)",
+   "when": [
+    "footstep",
+    "sneak",
+    "walk",
+    "tiptoe",
+    "foley"
+   ],
+   "duration": 0.25,
+   "lufs": -20.6,
+   "true_peak": -0.9,
+   "bytes": 5949,
+   "sha256": "5f1c252942a220d658121bd9417448cd19649ded9fff2ff15f6e50899373ce8e",
+   "license": "CC0-1.0",
+   "license_file": "LICENSES/kenney-impact-sounds-License.txt",
+   "source": "https://kenney.nl/assets/impact-sounds"
+  }
+ ]
+}
