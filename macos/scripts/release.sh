@@ -20,7 +20,8 @@ for name in Apple-Silicon Intel; do
   ditto -c -k --keepParent "$app" "$out/Rail-$name.zip"
 done
 sum() { shasum -a 256 "$out/Rail-$1.zip" | awk '{print $1}'; }
-base="${BASE_URL:-https://github.com/ShrishPremkrishna/rail/releases/download/v#{version\}}"
+default='https://github.com/ShrishPremkrishna/rail/releases/download/v#{version}'
+base="${BASE_URL:-$default}"
 cat > "$out/rail.rb" <<CASK
 cask "rail" do
   arch arm: "Apple-Silicon", intel: "Intel"

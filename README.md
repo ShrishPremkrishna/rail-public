@@ -6,8 +6,6 @@ Rail runs **Claude Code** or **Codex**, the agents already on your Mac, with you
 
 ## Install
 
-> The first download isn't up yet, so these commands don't work today.
-
 You need a Mac with macOS 14 or later and [Claude Code](https://claude.com/claude-code) or [Codex](https://developers.openai.com/codex/cli). With [Homebrew](https://brew.sh):
 
 ```sh
