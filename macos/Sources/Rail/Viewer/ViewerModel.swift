@@ -9,12 +9,13 @@ final class PlaybackClock: ObservableObject {
   @Published var time: Double = 0
 }
 
-/// Owns one AVPlayer and its observers for a single viewer. Not shared, not synced.
+/// Owns one AVPlayer and its observers for a single viewer. An optional second viewer follows transport commands.
 @MainActor
 final class ViewerModel: ObservableObject {
   let player = AVPlayer()
   let clock = PlaybackClock()
 
+  @Published var selection: ClosedRange<Double>?
   @Published private(set) var duration: Double = 0
   @Published private(set) var presentationSize = CGSize(width: 9, height: 16)
   @Published private(set) var isPlaying = false
@@ -24,6 +25,44 @@ final class ViewerModel: ObservableObject {
   /// Bumps on every load so stale async work can tell it is stale.
   @Published private(set) var generation = 0
   @Published var isMuted = false { didSet { player.isMuted = isMuted } }
+
+  @Published private(set) var linked = false
+  private weak var partner: ViewerModel?
+  private var previousMute = false
+  private var positions = [URL: Double]()
+
+  func link(to main: ViewerModel) {
+    guard main !== self else { return }
+    unlink()
+    main.unlink()
+    main.pause()
+    pause()
+    previousMute = isMuted
+    main.previousMute = main.isMuted
+    partner = main
+    main.partner = self
+    linked = true
+    main.linked = true
+    isMuted = true
+    main.isMuted = false
+    seek(to: main.currentSeconds, sync: false)
+  }
+
+  func unlink() {
+    guard let other = partner else { return }
+    pause()
+    partner = nil
+    other.partner = nil
+    linked = false
+    other.linked = false
+    isMuted = previousMute
+    other.isMuted = other.previousMute
+  }
+
+  func switchAudio() {
+    isMuted.toggle()
+    partner?.isMuted = !isMuted
+  }
 
   private var asset: AVURLAsset?
   private var loadedURL: URL?
@@ -53,17 +92,19 @@ final class ViewerModel: ObservableObject {
 
   // MARK: Loading
 
-  /// Loads (or reloads, for a replaced file at the same URL) the movie. Keeps the
-  /// playhead when the URL is unchanged.
+  /// Remember the position of each movie when switching versions or reopening a file.
   func load(url: URL) async {
-    let keep = url == loadedURL ? clock.time : 0
-    generation &+= 1
+    selection = nil
+    if let loadedURL, isReady { positions[loadedURL] = currentSeconds }
+    let keep = positions[url] ?? 0
+    partner?.pause(sync: false)
+    resetSeeks()
     let token = generation
     stopRange()
     player.pause()
-    playAfterSeek = false
     isReady = false
     failure = nil
+    if loadedURL != url { thumbnails = [] }
     loadedURL = url
     let asset = AVURLAsset(url: url, options: [AVURLAssetPreferPreciseDurationAndTimingKey: true])
     self.asset = asset
@@ -84,7 +125,7 @@ final class ViewerModel: ObservableObject {
       player.isMuted = isMuted
       installTimeObserver()
       isReady = true
-      seek(to: min(keep, duration))
+      seek(to: partner?.currentSeconds ?? keep, sync: false)
     } catch {
       guard token == generation else { return }
       player.replaceCurrentItem(with: nil)
@@ -101,7 +142,10 @@ final class ViewerModel: ObservableObject {
   /// Releases the item, observers and pending work. Safe to call repeatedly; a later
   /// `load` sets everything up again.
   func teardown() {
-    generation &+= 1
+    selection = nil
+    if let loadedURL, isReady { positions[loadedURL] = currentSeconds }
+    unlink()
+    resetSeeks()
     stopRange()
     player.pause()
     if let timeObserver { player.removeTimeObserver(timeObserver) }
@@ -110,6 +154,12 @@ final class ViewerModel: ObservableObject {
     asset = nil
     isReady = false
     thumbnails = []
+  }
+
+  private func resetSeeks() {
+    generation &+= 1
+    player.currentItem?.cancelPendingSeeks()
+    seekInFlight = false
     pendingSeek = nil
     playAfterSeek = false
   }
@@ -169,7 +219,7 @@ final class ViewerModel: ObservableObject {
   // MARK: Transport
 
   func togglePlay() {
-    if isPlaying {
+    if isPlaying || playAfterSeek {
       pause()
       return
     }
@@ -179,7 +229,8 @@ final class ViewerModel: ObservableObject {
     play()
   }
 
-  func pause() {
+  func pause(sync: Bool = true) {
+    if sync { partner?.pause(sync: false) }
     playAfterSeek = false
     stopRange()
     player.pause()
@@ -188,8 +239,7 @@ final class ViewerModel: ObservableObject {
   /// Plays `range` once, then stops at its end.
   func play(range: ClosedRange<Double>) {
     guard isReady else { return }
-    stopRange()
-    player.pause()
+    pause()
     seek(to: range.lowerBound)
     let end = CMTime(seconds: range.upperBound, preferredTimescale: 600)
     boundaryObserver = player.addBoundaryTimeObserver(forTimes: [NSValue(time: end)], queue: .main)
@@ -199,15 +249,17 @@ final class ViewerModel: ObservableObject {
     play()
   }
 
-  func step(frames: Int) {
+  func step(frames: Int, sync: Bool = true) {
+    if sync { partner?.step(frames: frames, sync: false) }
     guard isReady, let item = player.currentItem else { return }
     pause()
     if item.canStepForward || item.canStepBackward { item.step(byCount: frames) }
   }
 
   /// Exact seek that coalesces while scrubbing: only the latest target runs next.
-  func seek(to seconds: Double) {
+  func seek(to seconds: Double, sync: Bool = true) {
     guard isReady else { return }
+    if sync { partner?.seek(to: seconds, sync: false) }
     let target = ViewerMath.clamp(seconds, 0, duration)
     clock.time = target
     pendingSeek = target
@@ -215,6 +267,14 @@ final class ViewerModel: ObservableObject {
   }
 
   private func play() {
+    guard isReady else { return }
+    if let partner, partner.isReady {
+      partner.stopRange()
+      playAfterSeek = true
+      partner.playAfterSeek = true
+      seek(to: currentSeconds)
+      return
+    }
     if seekInFlight || pendingSeek != nil { playAfterSeek = true } else { player.play() }
   }
 
@@ -222,11 +282,15 @@ final class ViewerModel: ObservableObject {
     guard let target = pendingSeek else { return }
     pendingSeek = nil
     seekInFlight = true
+    let token = generation
     player.seek(
       to: CMTime(seconds: target, preferredTimescale: 600), toleranceBefore: .zero,
       toleranceAfter: .zero
     ) { [weak self] _ in
-      Task { @MainActor in self?.seekFinished() }
+      Task { @MainActor in
+        guard let self, self.generation == token else { return }
+        self.seekFinished()
+      }
     }
   }
 
@@ -236,10 +300,15 @@ final class ViewerModel: ObservableObject {
       runSeek()
       return
     }
-    if playAfterSeek {
-      playAfterSeek = false
-      player.play()
+    guard playAfterSeek else { return }
+    if let partner, partner.playAfterSeek {
+      // Both exact seeks have to settle before either player starts advancing.
+      guard !partner.seekInFlight, partner.pendingSeek == nil else { return }
+      partner.playAfterSeek = false
+      partner.player.play()
     }
+    playAfterSeek = false
+    player.play()
   }
 
   private func stopRange() {

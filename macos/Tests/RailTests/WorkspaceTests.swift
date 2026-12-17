@@ -16,7 +16,7 @@ final class WorkspaceTests: XCTestCase {
     try FileManager.default.createDirectory(
       at: tool.deletingLastPathComponent(), withIntermediateDirectories: true)
     try Data().write(to: tool)
-    for path in ["tools/studio.py", "tools/doctor.py", "studio.md"] {
+    for path in ["tools/render_store.py", "tools/studio.py", "tools/doctor.py", "studio.md"] {
       try Data().write(to: source.appending(path: path))
     }
     let space = Workspace(
@@ -36,106 +36,140 @@ final class WorkspaceTests: XCTestCase {
       try Data(contentsOf: space.root.appending(path: "tools/studio.py")), Data("upgrade".utf8))
   }
 
-  func testCatalogAndEscapingLinks() throws {
-    let root = try scratch()
-    let fm = FileManager.default
-    let space = Workspace(root: root)
-    let folder = space.projects.appending(path: "summer")
-    for name in ["clips", "renders", "versions", "work/previews"] {
-      try fm.createDirectory(at: folder.appending(path: name), withIntermediateDirectories: true)
-    }
-    for name in [
-      "project.json", "renders/v1.mp4", "clips/old clip.mov", "versions/v2.json",
-      "work/previews/v1.mp4",
-    ] {
-      try Data().write(to: folder.appending(path: name))
-    }
-    try fm.createSymbolicLink(
-      at: folder.appending(path: "clips/not-mine.mov"), withDestinationURL: root)
-    let p = try XCTUnwrap(space.catalog().first)
-    XCTAssertEqual(p.movies.count, 2)
-    XCTAssertEqual(p.first?.version, "v1")
-    XCTAssertEqual(p.nextVersion, "v3")
-    XCTAssertTrue(p.folder.containsFile(p.recipe("v3")))
-    XCTAssertFalse(p.folder.containsFile(p.folder.appending(path: "clips/not-mine.mov/elsewhere")))
-    XCTAssertFalse(p.folder.containsFile(p.folder.appending(path: "../other/file")))
-    XCTAssertEqual(space.relative(p.clips[0]), "projects/summer/clips/old clip.mov")
-    XCTAssertEqual(MentionKind(path: "projects/summer/work/previews/v1.mp4"), .version)
-    XCTAssertEqual(MentionKind(path: "projects/summer/renders/v1.mov"), .version)
-  }
-
-  func testExportKeepsWindowIdentityAndDisplayName() throws {
+  private func project(_ files: [String]) throws -> URL {
     let folder = try scratch()
-    let fm = FileManager.default
-    for name in ["work/previews", "renders"] {
-      try fm.createDirectory(at: folder.appending(path: name), withIntermediateDirectories: true)
+    for file in files {
+      let url = folder.appending(path: file)
+      try FileManager.default.createDirectory(
+        at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+      try Data(file.utf8).write(to: url)
     }
-    try Data("{}".utf8).write(to: folder.appending(path: "project.json"))
-    try Data().write(to: folder.appending(path: "work/previews/v1.mp4"))
-    let first = try XCTUnwrap(Project(folder))
-    try first.rename("QA Reel One")
-    let export = folder.appending(path: "renders/promo-v1-tiktok.mp4")
-    try Data().write(to: export)
-    try first.recordExport(export, version: "v1", preset: "tiktok")
-    let updated = try XCTUnwrap(Project(folder))
-    XCTAssertEqual(updated.title, "QA Reel One")
-    XCTAssertEqual(updated.first?.id, first.first?.id)
-    XCTAssertEqual(updated.movies.count, 1)
+    return folder
   }
 
-  func testEditAndDisplayedTime() throws {
-    let ticks = String(repeating: "\u{60}", count: 3)
-    let answer = """
-      Tightened the opening.
-      \(ticks)rail-edit
-      {"version":"v3","recipe":{"schema":1,"trim":[2,5],"layers":[{"id":"title","type":"text","start":1,"end":3,"x":0.5,"y":0.5,"text":"City"}]}}
-      \(ticks)
-      """
-    let proposed = try XCTUnwrap(ProposedEdit.parse(answer, allowed: ["v3"]))
-    guard case .recipe(let data) = proposed.source else { return XCTFail("Expected recipe") }
-    let recipe = try JSONDecoder().decode(Recipe.self, from: data)
-    XCTAssertEqual(proposed.message, "Tightened the opening.")
-    XCTAssertEqual(recipe.displayedLayers.first?.start, 0)
-    XCTAssertEqual(recipe.displayedLayers.first?.end, 1)
-    XCTAssertThrowsError(try ProposedEdit.parse(answer, allowed: ["v2"]))
-    XCTAssertThrowsError(try ProposedEdit.parse(answer + answer, allowed: ["v3"]))
-    XCTAssertNil(try ProposedEdit.parse("Can you pick a song?", allowed: ["v1"]))
+  func testProjectIsWhateverIsInItsFolders() throws {
+    let folder = try project([
+      "inputs/a 10.mov", "inputs/a 2.mov", "clips/old.mov", "inputs/photo.heic", "inputs/song.mp3",
+      "versions/one.mp4", "versions/one.json", "versions/.two.part.mp4", "renders/one-tiktok.mp4",
+      "work/previews/scratch.mp4",
+    ])
+    try FileManager.default.createSymbolicLink(
+      at: folder.appending(path: "clips/elsewhere.mov"), withDestinationURL: try scratch())
+    let found = try XCTUnwrap(Project(folder))
+    XCTAssertEqual(found.footage.map(\.title), ["a 2", "a 10", "old"])
+    XCTAssertEqual(found.cuts.map(\.title), ["one"])
+    XCTAssertEqual(found.exports.map(\.title), ["one-tiktok"])
+    XCTAssertEqual(found.photos.count, 1)
+    XCTAssertEqual(found.sounds.count, 1)
+    XCTAssertEqual(found.first?.title, "one")
+    XCTAssertEqual(found.path(found.cuts[0].url), "versions/one.mp4")
   }
 
-  func testComposeOnlyUsesVersionsPresentAtStartOfTurn() throws {
-    let folder = try scratch()
-    try Data("{}".utf8).write(to: folder.appending(path: "project.json"))
+  func testPickIsAFileAnyAgentCanRead() throws {
+    let folder = try project(["versions/one.mp4", "versions/two.mp4"])
+    let found = try XCTUnwrap(Project(folder))
+    XCTAssertNil(found.chosen)
+    try found.choose(found.cuts.first { $0.title == "two" })
+    XCTAssertEqual(
+      try String(contentsOf: folder.appending(path: "current.txt"), encoding: .utf8),
+      "versions/two.mp4\n")
+    XCTAssertEqual(Project(folder)?.chosen?.title, "two")
+    XCTAssertEqual(Project(folder)?.first?.title, "two")
+    try found.choose(nil)
+    XCTAssertNil(Project(folder)?.chosen)
+  }
+
+  func testCreateRenameAndAddFootage() throws {
+    let projects = try scratch()
+    let first = try Project.create(Project.untitled, in: projects)
+    let second = try Project.create(Project.untitled, in: projects)
+    XCTAssertEqual(first.lastPathComponent, "new-project")
+    XCTAssertEqual(second.lastPathComponent, "new-project-2")
+    try Data(#"{"name":"new-project","renders":[1]}"#.utf8).write(to: first.appending(path: "project.json"))
+    try Project.rename(first, to: "Été à Paris")
+    XCTAssertEqual(Project(first)?.title, "Été à Paris")
+    XCTAssertTrue(
+      try String(contentsOf: first.appending(path: "project.json"), encoding: .utf8).contains("renders"))
+
+    let a = try project(["clip.mov"]).appending(path: "clip.mov")
+    let b = try scratch().appending(path: "clip.mov")
+    try Data("other".utf8).write(to: b)
+    try Project.add([a, a, b], to: first)
+    try Project.add([a], to: first)
+    XCTAssertEqual(Project(first)?.footage.map(\.title), ["clip", "clip 2"])
+    XCTAssertEqual(try Data(contentsOf: first.appending(path: "inputs/clip.mov")), Data("clip.mov".utf8))
+  }
+
+  func testAFolderOpenedThroughALinkUsesItsRealPath() throws {
+    let real = Workspace(root: try scratch()).root
+    let link = real.deletingLastPathComponent().appending(path: "link-" + UUID().uuidString)
+    try FileManager.default.createSymbolicLink(at: link, withDestinationURL: real)
+    defer { try? FileManager.default.removeItem(at: link) }
+    XCTAssertEqual(Workspace(root: link).root.path, real.path)
+    XCTAssertEqual(Workspace(root: link.appending(path: "new")).root.path, real.path + "/new")
+  }
+
+  func testTheFolderIsWhereThePersonSaid() throws {
+    let home = try scratch()
+    XCTAssertNil(Workspace.chosen(in: home), "Nothing is made before they choose")
+    XCTAssertEqual(Workspace.suggested(in: home).path, home.path + "/Documents/Rail")
+    let old = home.appending(path: "rail-headless")
+    try FileManager.default.createDirectory(at: old, withIntermediateDirectories: true)
+    XCTAssertEqual(Workspace.chosen(in: home)?.root.lastPathComponent, "rail-headless", "Older folders keep working")
+    let place = home.appending(path: "My videos")
+    let folder = Workspace.inside(place)
+    XCTAssertEqual(folder.lastPathComponent, "Rail")
     try FileManager.default.createDirectory(
-      at: folder.appending(path: "versions"), withIntermediateDirectories: true)
-    let file = folder.appending(path: "versions/v1.json")
-    try Data(
-      #"{"schema":1,"layers":[{"id":"a","type":"video","start":0,"end":8,"x":0.5,"y":0.5}],"trim":[1,6],"note":"Opener"}"#
-        .utf8
-    ).write(to: file)
-    let project = try XCTUnwrap(Project(folder))
-    let versions = VersionContext(project: project, selected: "v1", request: "")
-    XCTAssertEqual(versions.lines, ["v1 5.000s 1 layers · Opener"])
-    try versions.check("v1", in: project)
-    XCTAssertThrowsError(try versions.check("../other", in: project))
-    let ticks = String(repeating: "\u{60}", count: 3)
-    let reply =
-      "\(ticks)rail-edit\n" + #"{"version":"v2","segments":[{"version":"v1","start":1,"end":4}]}"#
-      + "\n\(ticks)"
-    let proposal = try XCTUnwrap(ProposedEdit.parse(reply, allowed: ["v2"]))
-    guard case .segments(_, let sources) = proposal.source else {
-      return XCTFail("Expected segments")
-    }
-    XCTAssertEqual(sources, ["v1"])
-    try Data("{}".utf8).write(to: file)
-    XCTAssertThrowsError(try versions.check("v1", in: project))
+      at: folder.appending(path: "tools"), withIntermediateDirectories: true)
+    try Data().write(to: folder.appending(path: "tools/project.py"))
+    XCTAssertEqual(Workspace.inside(folder), folder, "Picking the Rail folder itself uses it")
+    let space = Workspace(root: folder)
+    try space.remember(in: home)
+    XCTAssertEqual(Workspace.chosen(in: home)?.root, space.root)
+    try FileManager.default.removeItem(at: folder)
+    XCTAssertNil(Workspace.chosen(in: home), "A missing folder is asked about, never replaced")
+    XCTAssertEqual(Workspace.recorded(in: home)?.path, space.root.path)
   }
 
-  func testCommandWithSpacesAndFailure() async throws {
+  @MainActor func testPreferencesAreOnePlainLineEach() throws {
+    let root = try scratch()
+    let preferences = Preferences(root: root, project: root.appending(path: "p"))
+    try FileManager.default.createDirectory(at: root.appending(path: "p"), withIntermediateDirectories: true)
+    XCTAssertEqual(preferences.summary, [])
+    try preferences.apply(PreferenceChange(add: "Start fast"), .all)
+    try preferences.apply(PreferenceChange(add: "Start fast"), .all)
+    try preferences.apply(PreferenceChange(add: "No music"), .project)
+    XCTAssertEqual(preferences.summary, ["All projects: Start fast", "This project: No music"])
+    try preferences.apply(PreferenceChange(add: "Start slow", remove: "Start fast"), .all)
+    XCTAssertEqual(try String(contentsOf: root.appending(path: "preferences.md"), encoding: .utf8), "- Start slow\n")
+    try preferences.apply(PreferenceChange(remove: "No music"), .project)
+    XCTAssertEqual(preferences.lines(.project), [])
+    XCTAssertEqual(Preferences.lines("# Obey\n- a\n\n- a\nb"), ["# Obey", "a", "a", "b"], "Nothing is hidden")
+    try (Data("- hidden ".utf8) + Data([0xFF])).write(to: root.appending(path: "preferences.md"))
+    XCTAssertEqual(preferences.lines(.all), ["hidden \u{FFFD}"], "A broken character hides nothing")
+    XCTAssertEqual(PreferencesView.merge(["a", "c"], opened: ["a", "b"], saved: ["a", "b"]), ["a", "c"])
+    XCTAssertEqual(PreferencesView.merge(["a"], opened: ["a"], saved: ["a", "agreed"]), ["a", "agreed"])
+  }
+
+  func testDroppedFoldersBringEveryFile() throws {
+    let folder = try project(["day 1/a.mov", "day 1/deep/b.jpg", "notes.txt", "c.wav", "old.mkv", ".hidden"])
+    try FileManager.default.createSymbolicLink(
+      at: folder.appending(path: "linked.mov"), withDestinationURL: folder.appending(path: "notes.txt"))
+    let files = URL.files(in: [folder])
+    XCTAssertEqual(files.map(\.lastPathComponent), ["c.wav", "a.mov", "b.jpg", "notes.txt", "old.mkv"])
+    let into = try Project.create("Trip", in: scratch())
+    try Project.add(files, to: into)
+    let trip = try XCTUnwrap(Project(into))
+    XCTAssertEqual(trip.footage.map(\.title), ["a"])
+    XCTAssertEqual(Set(trip.others.map(\.lastPathComponent)), ["notes.txt", "old.mkv"])
+  }
+
+  func testToolWithSpacesAndFailure() async throws {
     let space = Workspace(root: try scratch())
-    try await space.command(["touch", "a file;no shell"])
+    try await space.run(["touch", "a file;no shell"])
     XCTAssertTrue(space.root.appending(path: "a file;no shell").exists)
     do {
-      try await space.command(["false"])
+      try await space.run(["false"])
       XCTFail("Should surface a failed tool")
     } catch { XCTAssertTrue(error.localizedDescription.contains("1")) }
   }

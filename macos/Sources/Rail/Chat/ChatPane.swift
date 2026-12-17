@@ -1,292 +1,408 @@
 import SwiftUI
 
-/// The project's chat: persisted tabs, @ mentions, references, live run activity with cancel,
-/// preview cards and deliberate context handoffs. Each send is one fresh `onRun` invocation
-/// whose prompt carries its own bounded history; the Bool is true only for handoff runs.
+/// A project's conversations.
 struct ChatPane: View {
-  let project: URL
+  @ObservedObject var store: ChatStore
+  @ObservedObject var accounts: AgentAccounts
+  let project: Project
+  let root: URL
   let mentions: [String]
-  @Binding var references: [String]
-  let modelName: String
-  let automaticHandoffs: Bool
+  let screen: () -> String
   let onSettings: () -> Void
-  let onRun: @MainActor (String, Bool, @escaping @MainActor (String) -> Void) async throws -> String
-  let onBusy: (Bool) -> Void
-  let onStopChange: ((() -> Void)?) -> Void
-  /// False while the host is busy (such as rendering): drafting, tabs, references and branching
-  /// keep working, but nothing can be sent or handed off.
-  let canRun: Bool
-
-  static let cardPrompt = """
-    Preview cards (optional): when showing the user a file helps, such as a render, a still, a clip, \
-    a music track or a sound effect, add a fenced block whose language is rail-card holding one JSON \
-    object or an array of them: {"path": "projects/NAME/renders/v2.mp4", "title": "Short title", \
-    "note": "Optional one line"}. path is relative to the RAIL root and must name an existing image, \
-    audio or video file inside it: no URLs, absolute paths, ~ or "..". Up to 6 cards, only when they help; \
-    anything malformed is shown as plain text.
-    """
-
-  @StateObject private var store: ChatStore
-  @State private var activity: Activity?
-  @State private var runTask: Task<Void, Never>?
-  @State private var declinedHandoff: Set<UUID> = []
-
-  /// A run in progress: the real steps reported so far (latest last) and when it began.
-  struct Activity {
-    static let keptSteps = 12
-
-    let tabID: UUID
-    private(set) var steps: [String]
-    private(set) var stepCount = 1
-    let started = Date()
-    var stopping = false
-
-    init(tabID: UUID, status: String) {
-      self.tabID = tabID
-      self.steps = [status]
-    }
-
-    var status: String { stopping ? "Stopping" : steps.last ?? "" }
-
-    mutating func report(_ step: String) {
-      guard step != steps.last else { return }
-      steps.append(step)
-      stepCount += 1
-      if steps.count > Self.keptSteps { steps.removeFirst(steps.count - Self.keptSteps) }
-    }
-  }
-
-  init(
-    project: URL, mentions: [String], references: Binding<[String]>, modelName: String,
-    automaticHandoffs: Bool, onSettings: @escaping () -> Void,
-    onRun:
-      @escaping @MainActor (String, Bool, @escaping @MainActor (String) -> Void) async throws ->
-      String,
-    onBusy: @escaping (Bool) -> Void, onStopChange: @escaping ((() -> Void)?) -> Void,
-    canRun: Bool = true
-  ) {
-    self.project = project
-    self.mentions = mentions
-    self._references = references
-    self.modelName = modelName
-    self.automaticHandoffs = automaticHandoffs
-    self.onSettings = onSettings
-    self.onRun = onRun
-    self.onBusy = onBusy
-    self.onStopChange = onStopChange
-    self.canRun = canRun
-    self._store = StateObject(wrappedValue: ChatStore(project: project))
-  }
-
-  private var root: URL { project.deletingLastPathComponent().deletingLastPathComponent() }
-  private var projectName: String { project.lastPathComponent }
-  private var tab: ChatTab { store.selected }
-
-  private var offersHandoff: Bool {
-    canRun && !automaticHandoffs && activity == nil && !declinedHandoff.contains(tab.id)
-      && ChatContext.isFull(tab.messages)
-  }
 
   var body: some View {
     VStack(spacing: 0) {
-      ChatTabBar(
-        store: store,
-        running: activity?.tabID,
-        onHandOff: canRun && activity == nil && !ChatContext.window(tab.messages).turns.isEmpty
-          ? handOff : nil
-      )
+      ChatTabs(store: store)
       Divider().opacity(0.5)
-      transcript
-      if offersHandoff { handoffBanner }
-      ChatComposer(
-        drafts: store.drafts,
-        tabID: tab.id,
-        mentions: mentions,
-        project: projectName,
-        modelName: modelName,
-        activity: activity,
-        canRun: canRun,
-        activityTab: activity.flatMap { $0.tabID == tab.id ? nil : store.tab($0.tabID)?.title },
-        onSend: send,
-        onStop: stop,
-        onSettings: onSettings
+      Transcript(conversation: store.selected, project: project, file: file, onPick: pick)
+        .id(store.selectedID)
+      ApprovalCards(conversation: store.selected)
+      Composer(
+        conversation: store.selected, drafts: store.drafts, accounts: accounts, mentions: mentions,
+        screen: screen, onSettings: onSettings
       )
+      .id(store.selectedID)
     }
     .background(Color.railPanel)
-    // Incoming references are an inbox: each lands in the visible tab's saved draft at once,
-    // so the host clearing its list on navigation can't lose them.
-    .onAppear(perform: collectReferences)
-    .onChange(of: references) { collectReferences() }
-    .onDisappear {
-      runTask?.cancel()
-      store.drafts.flush()
+    .alert(
+      "Chat",
+      isPresented: Binding(get: { store.failure != nil }, set: { if !$0 { store.failure = nil } })
+    ) {
+      Button("OK") {}
+    } message: {
+      Text(store.failure ?? "")
     }
   }
 
-  // MARK: Transcript
+  /// Agents write paths from the project. The shared sounds live beside it.
+  private func file(_ card: RailCard) -> URL? {
+    RailCards.resolve(card.path, root: project.folder) ?? RailCards.resolve(card.path, root: root)
+  }
 
-  private var transcript: some View {
-    ScrollViewReader { proxy in
-      ScrollView {
-        LazyVStack(alignment: .leading, spacing: 14) {
-          if tab.messages.isEmpty { emptyState }
-          ForEach(tab.messages) { message in
-            ChatMessageRow(
-              message: message,
-              root: root,
-              onBranch: { store.branch(tab.id, through: message.id) },
-              onMention: { path in store.drafts.attach([path], to: tab.id) }
-            )
-            .id(message.id)
+  private func pick(_ card: RailCard) { store.point(at: card.reference) }
+}
+
+// MARK: - Tabs
+
+private struct ChatTabs: View {
+  @ObservedObject var store: ChatStore
+
+  var body: some View {
+    HStack(spacing: 4) {
+      ScrollViewReader { proxy in
+        ScrollView(.horizontal, showsIndicators: false) {
+          HStack(spacing: 2) {
+            ForEach(store.conversations) { conversation in
+              ChatTab(
+                conversation: conversation, selected: conversation.id == store.selectedID,
+                onSelect: { store.select(conversation.id) }, onClose: { store.close(conversation.id) }
+              )
+              .id(conversation.id)
+            }
           }
-          Color.clear.frame(height: 1).id(bottomID)
+          .padding(.horizontal, 8)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 14)
+        .onChange(of: store.selectedID) { proxy.scrollTo(store.selectedID) }
       }
-      .onAppear { proxy.scrollTo(bottomID, anchor: .bottom) }
-      .onChange(of: tab.messages.count) {
-        withAnimation(.easeOut(duration: 0.2)) { proxy.scrollTo(bottomID, anchor: .bottom) }
+      Button {
+        store.add()
+      } label: {
+        Image(systemName: "plus").font(.system(size: 12, weight: .medium))
+          .frame(width: 26, height: 26).contentShape(Rectangle())
       }
-      .onChange(of: store.selectedID) { proxy.scrollTo(bottomID, anchor: .bottom) }
+      .buttonStyle(.plain).foregroundStyle(.secondary)
+      .keyboardShortcut("t", modifiers: .command)
+      .accessibilityLabel("New chat").help("New chat")
+      .padding(.trailing, 10)
+    }
+    .frame(height: 38)
+  }
+}
+
+private struct ChatTab: View {
+  @ObservedObject var conversation: Conversation
+  let selected: Bool
+  let onSelect: () -> Void
+  let onClose: () -> Void
+
+  var body: some View {
+    Button(action: onSelect) {
+      HStack(spacing: 6) {
+        if !conversation.approvals.isEmpty {
+          Image(systemName: "hand.raised.fill").font(.system(size: 9)).foregroundStyle(Color.railAccent)
+        } else if conversation.working != nil {
+          PulseDot(size: 5)
+        }
+        Text(conversation.chat.title).lineLimit(1).frame(maxWidth: 150)
+      }
+      .font(.system(size: 12, weight: selected ? .medium : .regular))
+      .foregroundStyle(selected ? Color.railAccent : Color.secondary)
+      .padding(.horizontal, 9).padding(.vertical, 5)
+      .background(selected ? Color.railCanvas : Color.clear, in: RoundedRectangle(cornerRadius: 6))
+      .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .accessibilityAddTraits(selected ? .isSelected : [])
+    .accessibilityValue(
+      !conversation.approvals.isEmpty ? "Needs you" : conversation.working == nil ? "" : "Working")
+    .contextMenu {
+      Button("Close chat", action: onClose).disabled(conversation.working != nil)
+    }
+  }
+}
+
+// MARK: - Transcript
+
+private struct Transcript: View {
+  @ObservedObject var conversation: Conversation
+  let project: Project
+  let file: (RailCard) -> URL?
+  let onPick: (RailCard) -> Void
+  @State private var atEnd = true
+  @State private var height: CGFloat = 0
+
+  var body: some View {
+    ScrollViewReader { proxy in
+      messages
+        // The message box growing must not cover the newest line.
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
+          if atEnd { proxy.scrollTo("end", anchor: .bottom) }
+          height = $0
+        }
+        .onChange(of: conversation.chat.messages.last?.id) {
+          if conversation.chat.messages.last?.role == .user { proxy.scrollTo("end", anchor: .bottom) }
+        }
     }
   }
 
-  private let bottomID = "chat-bottom"
-
-  private var emptyState: some View {
-    VStack(alignment: .leading, spacing: 12) {
-      Text("Ask RAIL to cut, caption or score this project.")
-        .foregroundStyle(.secondary)
-      if let suggestion = ChatSuggestions.firstCut(project: projectName, mentions: mentions) {
-        SuggestionButton(text: suggestion) {
-          let id = tab.id
-          var draft = store.drafts[id]
-          draft.text = draft.text.isEmpty ? suggestion : draft.text + "\n" + suggestion
-          store.drafts[id] = draft
+  private var messages: some View {
+    ScrollView {
+      // Not a lazy stack. That one guesses the height of rows out of view, and with replies this tall
+      // its guesses and the scroll position chased each other until the app froze.
+      VStack(alignment: .leading, spacing: 16) {
+        if conversation.chat.messages.isEmpty { welcome }
+        ForEach(conversation.chat.messages) { message in
+          MessageRow(
+            message: message, file: file, onPick: onPick,
+            onAnswer: { conversation.answer(message.id, $0, $1) }, onUndo: { conversation.undo(message.id, $0) }
+          )
+          .equatable()
         }
-      } else {
-        Text("Add footage to the project, then ask for a first cut.")
-          .font(.caption)
-          .foregroundStyle(.tertiary)
+        if !conversation.writing.isEmpty {
+          MessageText(text: RailCards.visible(conversation.writing))
+        }
+        if let began = conversation.working {
+          ActivityRow(steps: conversation.steps, began: began, stopping: conversation.stopping)
+        }
+        Color.clear.frame(height: 1).id("end")
+          .onGeometryChange(for: CGFloat.self) { $0.frame(in: .scrollView).minY } action: { atEnd = $0 < height + 24 }
       }
-      Text("Type @ to mention clips, versions, music or sound effects.")
-        .font(.caption)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .padding(.horizontal, 16).padding(.top, 16)
+    }
+    .defaultScrollAnchor(.bottom)
+  }
+
+  private var welcome: some View {
+    VStack(alignment: .leading, spacing: 10) {
+      Text(project.isEmpty ? "Drop in your footage to start." : "What do you want to make?")
+        .font(.title3.weight(.medium))
+      Text(
+        "Say it the way you'd tell an editor: the story, the feeling, who it's for, what has to be in it. Add more thoughts whenever they come to you, even while the agent is working."
+      )
+      .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+    }
+    .padding(.vertical, 12)
+  }
+}
+
+/// What the agent is doing right now, with the last few things it did.
+private struct ActivityRow: View {
+  let steps: [String]
+  let began: Date
+  let stopping: Bool
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 5) {
+      ForEach(Array(steps.enumerated()).dropLast().suffix(3), id: \.offset) { _, step in
+        HStack(spacing: 8) {
+          Image(systemName: "checkmark").font(.system(size: 8, weight: .semibold)).frame(width: 8)
+          Text(step).lineLimit(1)
+        }
         .foregroundStyle(.tertiary)
-    }
-    .padding(.top, 24)
-  }
-
-  private func collectReferences() {
-    guard !references.isEmpty else { return }
-    store.drafts.attach(references, to: tab.id)
-    references = []
-  }
-
-  private var handoffBanner: some View {
-    HStack(spacing: 10) {
-      Text("This chat is getting long. Summarize it and continue with fresh context?")
-        .font(.caption)
-        .foregroundStyle(.secondary)
-        .fixedSize(horizontal: false, vertical: true)
-      Spacer(minLength: 4)
-      Button("Not now") { declinedHandoff.insert(tab.id) }
-        .buttonStyle(.borderless)
-        .font(.caption)
-      Button("Hand off", action: handOff)
-        .controlSize(.small)
-    }
-    .padding(.horizontal, 14)
-    .padding(.vertical, 8)
-    .background(Color.railCanvas.opacity(0.6))
-  }
-
-  // MARK: Runs
-
-  private func send() {
-    let tabID = tab.id
-    let draft = store.drafts[tabID]
-    let text = draft.text.trimmingCharacters(in: .whitespacesAndNewlines)
-    let refs = draft.references
-    guard canRun, activity == nil, !text.isEmpty || !refs.isEmpty else { return }
-    let request = ChatMessage(role: .user, text: text, references: refs)
-    store.drafts[tabID] = ChatDraft()
-    store.append(request, to: tabID)
-
-    perform(tabID, status: "Starting") { status in
-      if automaticHandoffs, let messages = store.tab(tabID)?.messages, ChatContext.isFull(messages)
-      {
-        status("Writing handoff")
-        let earlier = Array(messages.prefix { $0.id != request.id })
-        let line = try await writeHandoff(earlier, status: status)
-        store.insert(line, before: request.id, in: tabID)
-        status("Continuing with fresh context")
       }
-      let history = (store.tab(tabID)?.messages ?? []).prefix { $0.id != request.id }
-      let prompt = ChatContext.prompt(
-        project: projectName, messages: Array(history), request: text, references: refs)
-      let reply = try await onRun(prompt, false, status)
-      store.append(ChatMessage(role: .assistant, text: reply), to: tabID)
-    }
-  }
-
-  private func handOff() {
-    guard canRun, activity == nil else { return }
-    let tabID = tab.id
-    let messages = tab.messages
-    perform(tabID, status: "Writing handoff") { status in
-      let line = try await writeHandoff(messages, status: status)
-      store.append(line, to: tabID)
-    }
-  }
-
-  private func writeHandoff(
-    _ messages: [ChatMessage], status: @escaping @MainActor (String) -> Void
-  ) async throws -> ChatMessage {
-    let reply = try await onRun(
-      ChatContext.handoffPrompt(project: projectName, messages: messages), true, status)
-    let line = ChatContext.handoffLine(reply)
-    guard !line.isEmpty else { throw HandoffError() }
-    return ChatMessage(role: .handoff, text: line, handoffDetails: String(reply.prefix(1600)))
-  }
-
-  private struct HandoffError: LocalizedError {
-    var errorDescription: String? { "The handoff came back empty." }
-  }
-
-  private func perform(
-    _ tabID: UUID, status: String,
-    _ work: @escaping @MainActor (@escaping @MainActor (String) -> Void) async throws -> Void
-  ) {
-    activity = Activity(tabID: tabID, status: status)
-    onBusy(true)
-    onStopChange(stop)
-    runTask = Task { @MainActor in
-      let update: @MainActor (String) -> Void = { text in
-        let line = ChatContext.oneLine(text, cap: 140)
-        if !line.isEmpty, activity?.stopping == false {
-          withAnimation(.easeOut(duration: 0.25)) { activity?.report(line) }
+      HStack(spacing: 8) {
+        PulseDot(size: 7).frame(width: 8)
+        Text(stopping ? "Stopping" : steps.last ?? "Thinking").lineLimit(1)
+        Spacer(minLength: 6)
+        TimelineView(.periodic(from: began, by: 1)) { context in
+          Text(Moment.short(context.date.timeIntervalSince(began))).monospacedDigit()
+            .foregroundStyle(.tertiary)
         }
       }
-      do {
-        try await work(update)
-      } catch {
-        let stopped = error is CancellationError || Task.isCancelled || activity?.stopping == true
-        let note =
-          stopped
-          ? "Stopped" : "Run failed: " + ChatContext.oneLine(error.localizedDescription, cap: 300)
-        store.append(ChatMessage(role: .note, text: note), to: tabID)
+    }
+    .font(.callout).foregroundStyle(.secondary)
+    .accessibilityElement(children: .combine)
+  }
+}
+
+private struct MessageRow: View, Equatable {
+  let message: ChatMessage
+  let file: (RailCard) -> URL?
+  let onPick: (RailCard) -> Void
+  let onAnswer: (Int, PreferenceAnswer) -> Void
+  let onUndo: (Int) -> Void
+
+  static func == (a: MessageRow, b: MessageRow) -> Bool { a.message == b.message }
+
+  var body: some View {
+    switch message.role {
+    case .user:
+      VStack(alignment: .trailing, spacing: 6) {
+        if !message.text.isEmpty {
+          Text(message.text).textSelection(.enabled)
+            .padding(.horizontal, 12).padding(.vertical, 8)
+            .background(Color.railCanvas, in: RoundedRectangle(cornerRadius: 11))
+        }
+        ForEach(message.references, id: \.self) { ReferenceChip(reference: $0) }
       }
-      activity = nil
-      runTask = nil
-      onStopChange(nil)
-      onBusy(false)
+      .frame(maxWidth: .infinity, alignment: .trailing).padding(.leading, 36)
+    case .assistant:
+      VStack(alignment: .leading, spacing: 10) {
+        ForEach(Array(RailCards.segments(message.text).enumerated()), id: \.offset) { index, segment in
+          switch segment {
+          case .text(let text): MessageText(text: text)
+          case .cards(let cards): CardCarousel(cards: cards, file: file, onPick: onPick)
+          case .ask(let change):
+            PreferenceCard(
+              change: change, answer: message.answers?[index], onAnswer: { onAnswer(index, $0) },
+              onUndo: { onUndo(index) })
+          case .used(let lines):
+            Label {
+              Text("Used your preferences: " + lines.joined(separator: " · "))
+                .fixedSize(horizontal: false, vertical: true)
+            } icon: {
+              Image(systemName: "heart.text.square")
+            }
+            .font(.callout).foregroundStyle(Color.railAccent)
+          }
+        }
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+    case .note:
+      Text(message.text).font(.callout).foregroundStyle(.secondary).textSelection(.enabled)
+        .multilineTextAlignment(.center).frame(maxWidth: .infinity)
+    }
+  }
+}
+
+/// A preference an agent wants to save, change or drop, with the exact line.
+private struct PreferenceCard: View {
+  let change: PreferenceChange
+  let answer: PreferenceAnswer?
+  let onAnswer: (PreferenceAnswer) -> Void
+  let onUndo: () -> Void
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 9) {
+      if let line = change.remove {
+        Text(line).strikethrough().foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+      }
+      if let line = change.add {
+        Text(line).fontWeight(.medium).fixedSize(horizontal: false, vertical: true)
+      }
+      if let answer {
+        HStack {
+          Text(result(answer)).foregroundStyle(.secondary)
+          Spacer()
+          if answer != .no { Button("Undo", action: onUndo).buttonStyle(.plain).foregroundStyle(Color.railAccent) }
+        }
+        .font(.callout)
+      } else {
+        HStack(spacing: 8) {
+          option("All my projects", .all)
+          option("Just this one", .project)
+          Button("No") { onAnswer(.no) }
+        }
+        .controlSize(.small)
+      }
+    }
+    .textSelection(.enabled)
+    .padding(12).frame(maxWidth: .infinity, alignment: .leading)
+    .background(Color.railCanvas, in: RoundedRectangle(cornerRadius: 10))
+  }
+
+  @ViewBuilder private func option(_ title: String, _ scope: Preferences.Scope) -> some View {
+    let button = Button(title) { onAnswer(PreferenceAnswer(scope)) }
+    if scope == change.scope {
+      button.buttonStyle(.borderedProminent).tint(.railAction)
+    } else {
+      button
     }
   }
 
-  private func stop() {
-    guard activity != nil else { return }
-    activity?.stopping = true
-    runTask?.cancel()
+  private func result(_ answer: PreferenceAnswer) -> String {
+    guard let scope = answer.scope else { return "Not saved" }
+    return (change.add == nil ? "Removed from preferences for " : "Saved to preferences for ") + scope.title
+  }
+}
+
+struct MessageText: View {
+  let text: String
+  var body: some View {
+    Text(Self.styled(text)).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+      .frame(maxWidth: .infinity, alignment: .leading)
+  }
+
+  /// The small part of Markdown agents use in chat: emphasis, headings, lists, quotes and code.
+  static func styled(_ text: String) -> AttributedString {
+    var result = AttributedString()
+    var code = false
+    for (index, line) in text.split(separator: "\n", omittingEmptySubsequences: false).enumerated() {
+      let trimmed = line.trimmingCharacters(in: .whitespaces)
+      if trimmed.hasPrefix("```") {
+        code.toggle()
+        continue
+      }
+      if index > 0, !result.characters.isEmpty { result += AttributedString("\n") }
+      if code {
+        var plain = AttributedString(String(line))
+        plain.font = .system(.callout, design: .monospaced)
+        result += plain
+        continue
+      }
+      let hashes = trimmed.prefix { $0 == "#" }.count
+      let heading = (1...6).contains(hashes) && trimmed.dropFirst(hashes).hasPrefix(" ")
+      var source = heading ? String(trimmed.dropFirst(hashes + 1)) : String(line)
+      let quote = trimmed.hasPrefix("> ")
+      if quote { source = String(trimmed.dropFirst(2)) }
+      if let bullet = source.range(of: #"^\s*[-*] "#, options: .regularExpression) {
+        source.replaceSubrange(bullet, with: source[bullet].dropLast(2) + "•  ")
+      }
+      var styled =
+        (try? AttributedString(
+          markdown: source, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
+        ?? AttributedString(source)
+      // A link in a reply could lead anywhere, so it stays plain text.
+      for run in styled.runs where run.link != nil { styled[run.range].link = nil }
+      if heading { styled.font = .body.weight(.semibold) }
+      if quote { styled.font = .body.italic() }
+      result += styled
+    }
+    return result
+  }
+}
+
+/// Something pointed at, such as "opening · 0:04".
+struct ReferenceChip: View {
+  let reference: Reference
+  var onRemove: (() -> Void)?
+
+  var body: some View {
+    HStack(spacing: 5) {
+      Image(systemName: MentionKind(path: reference.path).symbol).font(.system(size: 9))
+        .foregroundStyle(Color.railAccent.opacity(0.8))
+      Text(reference.label).lineLimit(1)
+      if let onRemove {
+        Button(action: onRemove) { Image(systemName: "xmark").font(.system(size: 8, weight: .bold)) }
+          .buttonStyle(.plain).accessibilityLabel("Remove " + reference.label)
+      }
+    }
+    .font(.caption).foregroundStyle(.secondary)
+    .padding(.horizontal, 9).padding(.vertical, 4)
+    .background(Color.railAccent.opacity(0.1), in: Capsule())
+    .help(reference.line)
+  }
+}
+
+// MARK: - Approvals
+
+private struct ApprovalCards: View {
+  @ObservedObject var conversation: Conversation
+
+  var body: some View {
+    if let approval = conversation.approvals.first {
+      VStack(alignment: .leading, spacing: 10) {
+        Text(approval.title).fontWeight(.medium).fixedSize(horizontal: false, vertical: true)
+        if !approval.detail.isEmpty {
+          ScrollView {
+            Text(approval.detail).font(.system(.caption, design: .monospaced)).textSelection(.enabled)
+              .frame(maxWidth: .infinity, alignment: .leading)
+          }
+          .frame(maxHeight: 180).fixedSize(horizontal: false, vertical: true)
+        }
+        HStack {
+          Spacer()
+          Button("Don't allow") { conversation.answer(approval, allow: false) }
+          Button("Allow") { conversation.answer(approval, allow: true) }
+            .buttonStyle(.borderedProminent).tint(.railAction)
+        }
+      }
+      .padding(13)
+      .background(Color.railCanvas, in: RoundedRectangle(cornerRadius: 11))
+      .overlay(RoundedRectangle(cornerRadius: 11).strokeBorder(Color.railAccent.opacity(0.45)))
+      .padding(.horizontal, 12).padding(.top, 8)
+      .id(approval.id)
+    }
   }
 }

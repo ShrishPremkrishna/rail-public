@@ -1,16 +1,15 @@
 import AVFoundation
 import AVKit
-import ImageIO
 import SwiftUI
 
 /// Carousel of preview cards with real previews: image thumbnails, playable sound, and movie
 /// posters that play inline. Arrows page one card at a time and enable only where there is
-/// somewhere to go. Each card can be added to the next message to choose it. Files resolve only
-/// inside the RAIL root.
+/// somewhere to go. Each card can be added to the next message to choose it.
 struct CardCarousel: View {
   let cards: [RailCard]
-  let root: URL
-  let onMention: (String) -> Void
+  /// Finds a card's file, or nil when it isn't one Rail may show.
+  let file: (RailCard) -> URL?
+  let onPick: (RailCard) -> Void
 
   @State private var current = 0
 
@@ -18,7 +17,7 @@ struct CardCarousel: View {
     if cards.indices.contains(current) {
       let card = cards[current]
       VStack(spacing: 8) {
-        CardView(card: card, url: RailCards.resolve(card.path, root: root), onMention: onMention)
+        CardView(card: card, url: file(card), onPick: onPick)
           .id(current)
         if cards.count > 1 {
           HStack(spacing: 12) {
@@ -71,7 +70,7 @@ struct CardCarousel: View {
 private struct CardView: View {
   let card: RailCard
   let url: URL?
-  let onMention: (String) -> Void
+  let onPick: (RailCard) -> Void
 
   @State private var added = false
   private var height: CGFloat { card.kind == .audio ? 90 : 236 }
@@ -89,19 +88,20 @@ private struct CardView: View {
           .truncationMode(.middle)
         Spacer(minLength: 0)
         Button {
-          onMention(card.path)
+          onPick(card)
           withAnimation(.easeOut(duration: 0.15)) { added = true }
         } label: {
-          Label(added ? "Added" : "Choose", systemImage: added ? "checkmark" : "plus")
+          Label(added ? "Added" : "Add to message", systemImage: added ? "checkmark" : "plus")
             .font(.caption2)
             .labelStyle(.titleAndIcon)
             .foregroundStyle(added ? Color.secondary : Color.railAccent)
         }
         .buttonStyle(.plain)
+        .accessibilityLabel("Add " + card.name + " to message")
         .help("Add to your next message")
       }
       if let note = card.note, !note.isEmpty {
-        Text(ChatContext.oneLine(note, cap: 160))
+        Text(note)
           .font(.caption2)
           .foregroundStyle(.secondary)
           .lineLimit(2)
@@ -110,7 +110,7 @@ private struct CardView: View {
     .frame(maxWidth: 296, alignment: .leading)
     .help(card.path)
     .contextMenu {
-      Button("Add to message") { onMention(card.path) }
+      Button("Add to message") { onPick(card) }
       if let url {
         Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
       }
@@ -192,6 +192,7 @@ private struct MoviePreview: View {
             .background(.black.opacity(0.45), in: Circle())
         }
         .buttonStyle(.plain)
+        .accessibilityLabel("Play " + url.lastPathComponent)
         .help("Play")
       }
     }
@@ -229,8 +230,9 @@ private struct CardSoundPreview: View {
         .background(Color.railAccent.opacity(0.12), in: Circle())
       }
       .buttonStyle(.plain)
+      .accessibilityLabel(failed ? "Audio unavailable" : playing ? "Pause audio" : "Play audio")
       .help(failed ? "Can't play this file here" : playing ? "Pause" : "Play")
-      Text(failed ? "No preview" : duration.map { ChatActivityRow.elapsed($0.rounded(.up)) } ?? " ")
+      Text(failed ? "No preview" : duration.map { Moment.short($0.rounded(.up)) } ?? " ")
         .font(.caption2)
         .monospacedDigit()
         .foregroundStyle(.tertiary)
@@ -282,49 +284,5 @@ private struct CardSoundPreview: View {
         duration = seconds.flatMap { $0.isFinite && $0 > 0 ? $0 : nil }
       }
     }
-  }
-}
-
-// MARK: - Thumbnails
-
-/// Small decoded previews, cached by path and modification date so a replaced render refreshes.
-private enum Thumbnails {
-  static let maxPixels = 480
-  nonisolated(unsafe) static let cache = NSCache<NSString, CGImage>()
-
-  static func image(_ url: URL) async -> CGImage? {
-    await cached(url, "image") {
-      let options = [kCGImageSourceShouldCache: false] as CFDictionary
-      guard let source = CGImageSourceCreateWithURL(url as CFURL, options) else { return nil }
-      let thumb =
-        [
-          kCGImageSourceCreateThumbnailFromImageAlways: true,
-          kCGImageSourceCreateThumbnailWithTransform: true,
-          kCGImageSourceThumbnailMaxPixelSize: maxPixels,
-        ] as CFDictionary
-      return CGImageSourceCreateThumbnailAtIndex(source, 0, thumb)
-    }
-  }
-
-  static func poster(_ url: URL) async -> CGImage? {
-    await cached(url, "poster") {
-      let generator = AVAssetImageGenerator(asset: AVURLAsset(url: url))
-      generator.appliesPreferredTrackTransform = true
-      generator.maximumSize = CGSize(width: maxPixels, height: maxPixels)
-      return try? await generator.image(at: CMTime(seconds: 0.3, preferredTimescale: 600)).image
-    }
-  }
-
-  private static func cached(
-    _ url: URL, _ kind: String, _ make: @escaping @Sendable () async -> CGImage?
-  ) async -> CGImage? {
-    let modified =
-      (try? url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate)?
-      .timeIntervalSince1970 ?? 0
-    let key = "\(kind):\(url.path):\(modified)" as NSString
-    if let hit = cache.object(forKey: key) { return hit }
-    let image = await Task.detached(priority: .utility) { await make() }.value
-    if let image { cache.setObject(image, forKey: key) }
-    return image
   }
 }

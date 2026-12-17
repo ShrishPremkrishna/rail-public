@@ -23,15 +23,15 @@ Trap: `-color_trc bt709` style output flags were ignored here and the file staye
 
 ## Cut the takes from their keep-lists, reframing at cuts and ramping speed
 
-Clean each whole take first (`python3 tools/voice.py P/clips/A.MOV P/work/A-voice.wav`), then propose its keep-list from the audio (`python3 tools/cut.py plan P/clips/A.MOV --voice P/work/A-voice.wav --words P/transcripts/A.json -o P/work/A-keep.json`, with `--beat T:0.6` where an effect or photo enters). Edit the JSON by hand: delete ranges for weaker retakes and outros, and for a speed ramp split a range into a few constant-speed pieces (`{"clip": ..., "in": 9.2, "out": 15.4, "speed": 2}`): video `setpts=(PTS-STARTPTS)/S`, voice `atempo=S`, which keeps pitch, never one `setpts` expression.
+Clean each whole take first (`python3 tools/voice.py P/inputs/A.MOV P/work/A-voice.wav`), then propose its keep-list from the audio (`python3 tools/cut.py plan P/inputs/A.MOV --voice P/work/A-voice.wav --words P/transcripts/inputs/A.json -o P/work/A-keep.json`, with `--beat T:0.6` where an effect or photo enters). Edit the JSON by hand: delete ranges for weaker retakes and outros, and for a speed ramp split a range into a few constant-speed pieces (`{"clip": ..., "in": 9.2, "out": 15.4, "speed": 2}`): video `setpts=(PTS-STARTPTS)/S`, voice `atempo=S`, which keeps pitch, never one `setpts` expression.
 
 Picture and voice are cut with the same frame numbers, so A/V sync holds by construction. Cutting the cleaned voice, not the camera audio, keeps the noise floor from jumping at joins. A 10 ms fade at each join stops clicks. The crop comes from the 4K original before scaling, so a 1.10 punch-in loses no sharpness. The crop changes at a cut only if the last change was at least 1 s before: pieces of 4-5 frames each changing the crop flicker.
 
 ```python
 import json, subprocess
 FPS, SR = 30, 48000
-takes = [("clips/A.MOV", "work/A-voice.wav", "work/A-keep.json"),   # in the order the cut plays them
-         ("clips/B.MOV", "work/B-voice.wav", "work/B-keep.json")]
+takes = [("inputs/A.MOV", "work/A-voice.wav", "work/A-keep.json"),   # in the order the cut plays them
+         ("inputs/B.MOV", "work/B-voice.wav", "work/B-keep.json")]
 X, Y = .5, .35   # where the 1.10 window sits, 0..1 (.5 = centre): choose so the eyes land about 1/3 down
 pieces = [(i, round(r["in"] * FPS), round(r["out"] * FPS), r.get("speed", 1))
           for i, (_, _, keep) in enumerate(takes) for r in json.load(open(keep))]
@@ -52,7 +52,7 @@ g.append(f"{ins}concat=n={len(pieces)}:v=1:a=1[cv][ca];[cv]fps={FPS}[v];[ca]aspl
 open("work/cut.txt", "w").write(";\n".join(g))
 inputs = [x for c, _, _ in takes for x in ("-i", c)] + [x for _, v, _ in takes for x in ("-i", v)]
 subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs, "-/filter_complex", "work/cut.txt",
-                "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "12", "-preset", "fast", "-c:a", "pcm_s16le",
+                "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "12", "-preset", "veryfast", "-c:a", "pcm_s16le",
                 "work/cut.mov", "-map", "[voice]", "work/cut-voice.wav"], check=True)
 ```
 Run it from `P`. Frame numbers, not seconds, so cuts land on frames (frame `k` is `k/30` s); `cut.py plan` already snaps to the clip's frames. Check the joins with `tools/look.py work/cut.mov work/sheet.jpg --at ...`. Transcribe `cut-voice.wav` for captions: its clock is the cut's. To place a photo, effect or caption hide, find where a source moment lands: `python3 tools/cut.py map work/A-keep.json work/B-keep.json --at "A.MOV@6.4"` (keep files in play order).
@@ -83,7 +83,7 @@ cat > finish.txt <<EOF
 EOF
 ffmpeg -i cut.mov -safe 0 -f concat -i caps/captions.ffconcat -i photo.jpg -i voice-stem.wav -i bed-stem.wav \
   -/filter_complex finish.txt \
-  -map "[v]" -map "[a]" -c:v libx264 -profile:v high -preset slow -crf 17 -pix_fmt yuv420p -r 30 \
+  -map "[v]" -map "[a]" -c:v libx264 -profile:v high -preset medium -crf 17 -pix_fmt yuv420p -r 30 \
   -c:a aac -b:a 256k -ar 48000 -movflags +faststart final.mp4
 ```
 - **Photo:** centred with no border, from 2.2 to 3.4 s, fitted inside 80% of the width and 50% of the height (1152x1280) with its own aspect. `[2:v:0]` because phone JPEGs carry a thumbnail as a second stream.
@@ -100,6 +100,6 @@ Make the stems and `finish.txt` as above, then run the exact encode with `-ss` a
 ```bash
 ffmpeg -i cut.mov -safe 0 -f concat -i caps/captions.ffconcat -i photo.jpg -i voice-stem.wav -i bed-stem.wav \
   -/filter_complex finish.txt -map "[v]" -map "[a]" -ss 12 -t 5 \
-  -c:v libx264 -profile:v high -preset slow -crf 17 -pix_fmt yuv420p -r 30 -c:a aac -b:a 256k -ar 48000 -movflags +faststart sample.mp4
+  -c:v libx264 -profile:v high -preset medium -crf 17 -pix_fmt yuv420p -r 30 -c:a aac -b:a 256k -ar 48000 -movflags +faststart sample.mp4
 ```
 Trap: `-ss` before an `-i` shifts only that input, so the captions, photo and effects land at the wrong times. The output-side form decodes from the start and keeps every input on the same clock. It matched the final frame for frame.

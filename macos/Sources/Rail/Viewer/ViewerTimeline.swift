@@ -1,17 +1,13 @@
 import SwiftUI
 
-/// Filmstrip with playhead and range selection, plus layer lanes underneath.
+/// Filmstrip with playhead and range selection.
 /// Click seeks, drag selects a range (grab an edge to adjust it), hover previews.
 struct ViewerTimeline: View {
   @ObservedObject var model: ViewerModel
-  let layers: [RailLayer]
   @Binding var selection: ClosedRange<Double>?
   let focus: () -> Void
 
   static let stripHeight: CGFloat = 44
-  private static let laneHeight: CGFloat = 11
-  private static let laneGap: CGFloat = 2
-  private static let maxLanes = 5
 
   private enum DragMode {
     case pending(Double)
@@ -27,16 +23,9 @@ struct ViewerTimeline: View {
   }
 
   var body: some View {
-    VStack(spacing: 6) {
-      GeometryReader { geo in strip(width: geo.size.width) }
-        .frame(height: Self.stripHeight)
-      let lanes = ViewerMath.lanes(for: layers, maxLanes: Self.maxLanes)
-      if !lanes.isEmpty, model.duration > 0 {
-        GeometryReader { geo in laneView(lanes, width: geo.size.width) }
-          .frame(height: CGFloat(lanes.count) * (Self.laneHeight + Self.laneGap) - Self.laneGap)
-      }
-    }
-    .disabled(!model.isReady)
+    GeometryReader { geo in strip(width: geo.size.width) }
+      .frame(height: Self.stripHeight)
+      .disabled(!model.isReady)
   }
 
   // MARK: Strip
@@ -169,7 +158,7 @@ struct ViewerTimeline: View {
         }
         .frame(width: w, height: height)
         .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
-        Text(ViewerText.clock(time(at: hx, width: width)))
+        Text(Moment.clock(time(at: hx, width: width)))
           .font(.system(size: 10, weight: .medium).monospacedDigit())
           .foregroundStyle(.secondary)
       }
@@ -184,80 +173,6 @@ struct ViewerTimeline: View {
       .offset(x: min(max(hx - w / 2 - 4, 0), max(0, width - w - 8)), y: -(height + 34))
       .allowsHitTesting(false)
     }
-  }
-
-  // MARK: Lanes
-
-  private func laneView(_ lanes: [[RailLayer]], width: CGFloat) -> some View {
-    VStack(alignment: .leading, spacing: Self.laneGap) {
-      ForEach(Array(lanes.enumerated()), id: \.offset) { _, lane in
-        ZStack(alignment: .topLeading) {
-          // Fixes the lane's origin at time 0; bars are placed relative to it.
-          Color.clear.frame(width: width, height: Self.laneHeight)
-          ForEach(lane) { layer in
-            let lo = ViewerMath.clamp(layer.start, 0, model.duration)
-            let hi = ViewerMath.clamp(layer.end, 0, model.duration)
-            if hi > lo { laneBar(layer, lo: lo, hi: hi, width: width) }
-          }
-        }
-        .frame(width: width, height: Self.laneHeight, alignment: .topLeading)
-      }
-    }
-  }
-
-  /// One layer's span: tinted bar with its kind icon and name where it fits.
-  private func laneBar(_ layer: RailLayer, lo: Double, hi: Double, width: CGFloat) -> some View {
-    let x0 = x(for: lo, width: width)
-    let w = max(x(for: hi, width: width) - x0 - 1, 3)
-    let tint = layer.tint
-    let selected = isSelected(layer)
-    return RoundedRectangle(cornerRadius: 3, style: .continuous)
-      .fill(tint.opacity(selected ? 0.42 : 0.18))
-      .frame(width: w, height: Self.laneHeight)
-      .overlay(alignment: .leading) {
-        HStack(spacing: 3) {
-          Image(systemName: layer.symbol).font(.system(size: 7, weight: .semibold))
-          if w >= 44 {
-            Text(layer.displayName).font(.system(size: 9, weight: .medium)).lineLimit(1)
-          }
-        }
-        .foregroundStyle(tint.opacity(selected ? 1 : 0.85))
-        .padding(.horizontal, 4)
-        .opacity(w >= 18 ? 1 : 0)
-      }
-      .overlay {
-        RoundedRectangle(cornerRadius: 3, style: .continuous)
-          .strokeBorder(tint.opacity(selected ? 0.9 : 0.3), lineWidth: 1)
-      }
-      .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
-      .contentShape(Rectangle())
-      // A real layout shift (unlike offset), so hit-testing and tooltips land on the bar.
-      .alignmentGuide(HorizontalAlignment.leading) { _ in -x0 }
-      .help(laneHelp(layer))
-      .onTapGesture {
-        focus()
-        model.pause()
-        selection = ViewerMath.range(lo, hi, duration: model.duration, minimum: 0.001)
-        model.seek(to: lo)
-      }
-  }
-
-  private func laneHelp(_ layer: RailLayer) -> String {
-    var parts = ["\(layer.type.capitalized) \u{201C}\(layer.displayName)\u{201D}"]
-    if layer.displayName != layer.id { parts.append("id \(layer.id)") }
-    parts.append(
-      "\(ViewerText.clock(layer.start))–\(ViewerText.clock(layer.end)) (\(ViewerText.seconds(layer.end - layer.start)))"
-    )
-    if layer.isMovable {
-      parts.append("center \(ViewerText.number(layer.x)), \(ViewerText.number(layer.y))")
-    }
-    return parts.joined(separator: " · ") + "\nClick to select this span."
-  }
-
-  private func isSelected(_ layer: RailLayer) -> Bool {
-    guard let sel = selection else { return false }
-    return abs(sel.lowerBound - max(layer.start, 0)) < 0.001
-      && abs(sel.upperBound - min(layer.end, model.duration)) < 0.001
   }
 
   // MARK: Mapping

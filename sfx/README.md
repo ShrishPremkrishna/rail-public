@@ -1,11 +1,11 @@
 # Sound effects
 
-Two sets. Meme sounds are the default; the CC0 set is the fallback and suits subtle beats.
+Use effects when they fit the brief. The local catalog is optional.
 
 - **`meme/`**: 323 recognizable meme and reaction clips (vine boom, bruh, emotional damage...), each at −16 LUFS with silence trimmed. The audio is local only, installed by `python3 tools/setup.py meme-sfx --accept-rights` after the user agrees to the rights note (see [meme/README.md](meme/README.md)). Catalog: `meme/index.json`.
 - **This folder**: 27 Kenney effects (pops, swooshes, dings, hits), CC0: free for anything, no credit needed. Catalog: `index.json`; licenses in `LICENSES/`.
 
-**If `meme/` has no audio** (a fresh clone): offer the meme-sfx pack to the user, with its rights note, before building the sound design. Don't silently skip meme sounds. Use the CC0 set if they say no.
+If a pack is absent, use available sounds or ask about obtaining it only when needed.
 
 ## The moment → the sound
 
@@ -25,7 +25,7 @@ Two sets. Meme sounds are the default; the CC0 set is the fallback and suits sub
 
 There is no vinyl record scratch in either set; `dj-stop` (meme) or `scratch-stop` (CC0) come closest. Spoken catchphrases are tagged `speech-meme`; many are non-English, so pick them by title.
 
-## Rules
+## Mixing suggestions
 
 - **Land it on the frame of the event**: the reveal, the impact, the cut. Check the frame with `tools/look.py --at`.
 - **Never on top of a word.** Put it in a gap between words, or the word gets buried (a benchmark edit lost a phrase under an explosion). `tools/check.py` flags masking.

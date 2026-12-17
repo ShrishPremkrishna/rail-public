@@ -29,6 +29,7 @@ frames from the first to the last). Look at the sheet. Exit 1 on any FAIL.
 import argparse
 import difflib
 import json
+import math
 import re
 import shutil
 import struct
@@ -49,6 +50,7 @@ except ImportError as e:  # reported after --help is handled
 
 # best size, smallest size that passes (below best is a WARN), fps range, longest seconds
 PLATFORMS = {
+    "source": {"best": None, "fps": (1, 120), "max_s": None},
     "instagram": {"best": (1440, 2560), "min": (1080, 1920), "fps": (30, 60), "max_s": None},
     "tiktok": {"best": (1080, 1920), "min": (1080, 1920), "fps": (23, 60), "max_s": None},
     "youtube": {"best": (1080, 1920), "min": (1080, 1920), "fps": (23, 60), "max_s": 180},
@@ -167,15 +169,18 @@ def check_file(path, plat, rep):
              "profile": v.get("profile"), "pix_fmt": v.get("pix_fmt"),
              "color": [v.get(k) for k in ("color_primaries", "color_transfer", "color_space", "color_range")]}
     n0 = len(rep.lines)
-    bw, bh = P["best"]
     if W % 2 or H % 2:
         rep.add("FAIL", "file", f"{W}x{H} has an odd side")
-    if min(W, H) < min(P["min"]):
-        rep.add("FAIL", "file", f"{W}x{H} is under {P['min'][0]}x{P['min'][1]}: a preview render?")
-    elif min(W, H) < min(bw, bh):
-        rep.add("WARN", "file", f"{W}x{H}; {plat} looks best at {bw}x{bh}")
-    if abs(W * 16 - H * 9) > 16:
-        rep.add("WARN", "file", f"{W}x{H} is not 9:16")
+    if plat != "source":
+        bw, bh = P["best"]
+        if min(W, H) < min(P["min"]):
+            rep.add("FAIL", "file", f"{W}x{H} is under {P['min'][0]}x{P['min'][1]}: a preview render?")
+        elif min(W, H) < min(bw, bh):
+            rep.add("WARN", "file", f"{W}x{H}; {plat} looks best at {bw}x{bh}")
+        if abs(W * 16 - H * 9) > 16:
+            rep.add("WARN", "file", f"{W}x{H} is not 9:16")
+    elif max(W, H) < 1080:
+        rep.add("WARN", "file", f"{W}x{H} is smaller than an HD source export")
     if v.get("codec_name") != "h264":
         rep.add("FAIL", "file", f"video codec {v.get('codec_name')}; deliver H.264")
     elif v.get("profile") != "High":
@@ -417,7 +422,7 @@ def check_masking(final, final_dur, voice, bed, words, rep):
     active = v > max(np.percentile(v, 95) - 20, -65)  # speaking: within 20 dB of the loudest speech (breaths sit about 25 under)
     if active.sum() * 0.05 < 0.5:
         rep.add("FAIL", "masking", f"the voice stem {voice.name} has no speech (silent or the wrong file); "
-                "pass the voice as mixed")
+                "pass the voice as mixed. For Rail edits, assign cleaned dialogue to the video layer’s voice field")
         return {"stems": True, "voice_active_s": round(float(active.sum()) * 0.05, 2), "spans": [],
                 "stems_gain_db": round(gain, 1), "stems_mismatch": off}
     margin = v - b
@@ -517,6 +522,8 @@ def main():
                    "repeat in the order the final plays them")
     p.add_argument("--voice", type=Path, help="voice stem as mixed, full length of the final")
     p.add_argument("--bed", type=Path, help="music and effects stem as mixed, full length of the final")
+    p.add_argument("--audio-intent", choices=("voice", "music", "silent"), default="voice",
+                   help="expected mix from the rendered layers")
     p.add_argument("--platform", choices=sorted(PLATFORMS), default="instagram")
     p.add_argument("--model", default=str(MODEL_DIR) if MODEL_DIR.is_dir() else "small", help="Whisper model")
     p.add_argument("--no-words", action="store_true", help="skip transcription (words and confidence checks)")
@@ -531,13 +538,25 @@ def main():
     if not (shutil.which("ffmpeg") and shutil.which("ffprobe")):
         sys.exit("check.py: ffmpeg is missing (brew install ffmpeg)")
     rep = Report()
+    if __package__:
+        from .render_store import stamp
+    else:
+        from render_store import stamp
+    output = stamp(a.final)
     facts = check_file(a.final, a.platform, rep)
     if "audio" in facts:
-        rep.data["levels"] = check_levels(a.final, a.voice, rep)
+        if a.audio_intent == "silent":
+            peak = loudness(a.final)["true_peak"]
+            if math.isfinite(peak) and peak > -80:
+                rep.add("FAIL", "levels", "The edit calls for silence but the export contains sound")
+            else:
+                rep.add("PASS", "levels", "Silent as intended")
+        else:
+            rep.data["levels"] = check_levels(a.final, a.voice if a.audio_intent == "voice" else None, rep)
     words = {"pairs": []}
     if "audio" in facts and a.no_words and a.expect:
         rep.add("FAIL", "words", "--expect given but --no-words skips the word check; drop --no-words")
-    elif "audio" in facts and not a.no_words:
+    elif "audio" in facts and not a.no_words and (a.audio_intent == "voice" or a.expect):
         heard, err = transcribe(a.final, a.model)
         if err:
             rep.add("FAIL" if a.expect else "WARN", "words", f"not checked: {err}")
@@ -545,7 +564,7 @@ def main():
             words = check_words(heard, expected(a.expect) if a.expect else None, rep)
             rep.data["transcript"] = " ".join(w["text"] for w in heard)
             rep.data["heard"] = heard
-    if "audio" in facts:
+    if "audio" in facts and a.audio_intent == "voice":
         rep.data["masking"] = check_masking(a.final, facts["duration"], a.voice, a.bed, words, rep)
     rep.data["words"] = {k: v for k, v in words.items() if k != "pairs"}
     a.out.mkdir(parents=True, exist_ok=True)
@@ -555,7 +574,9 @@ def main():
               a.out / "sheet.jpg")
     else:
         look = f"no sheet (no single video stream); details in {a.out / 'report.json'}"
-    (a.out / "report.json").write_text(json.dumps({"file": str(a.final), "platform": a.platform, "ok": not rep.failed,
+    if stamp(a.final) != output:
+        p.error("The movie changed during verification. Check the new file again.")
+    (a.out / "report.json").write_text(json.dumps({"file": str(a.final), "output": output, "platform": a.platform, "ok": not rep.failed,
                                                    "warnings": sum(x["level"] == "WARN" for x in rep.lines),
                                                    "facts": facts, "lines": rep.lines, **rep.data}, indent=1) + "\n")
     rep.summary(look)

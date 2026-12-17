@@ -1,129 +1,65 @@
 import Foundation
 
-// Pure chat data and logic: messages, bounded context, preview cards and @ mentions.
-// Nothing here touches the UI, so it is cheap to test.
+// Chat data and text rules. Nothing here touches the screen or a process.
 
 struct ChatMessage: Codable, Identifiable, Equatable {
   enum Role: String, Codable {
     case user, assistant
-    case handoff  // one-line summary that starts a fresh context
-    case note  // local status such as "Stopped"; never sent to the model
+    /// Something Rail says, such as "Stopped".
+    case note
   }
 
   var id = UUID()
   var role: Role
   var text: String
-  var references: [String] = []
+  var references: [Reference] = []
   var date = Date()
-  var handoffDetails: String?
+  /// What the person said to each preference this message asks about, by its place in the message.
+  var answers: [Int: PreferenceAnswer]?
 }
 
-struct ChatTab: Codable, Identifiable, Equatable {
+/// One saved conversation, in the project's `chats/` folder. Any agent can read it.
+struct Chat: Codable, Identifiable, Equatable {
   static let untitled = "New chat"
 
   var id = UUID()
-  var title: String = ChatTab.untitled
+  var title = Chat.untitled
   var created = Date()
+  var agent: AgentKind
+  /// The agent's own conversation ID, so it can pick up where it left off.
+  var session: String?
+  /// Set while the agent works, so a chat that was cut off can say so.
+  var unfinished: Bool?
   var messages: [ChatMessage] = []
+
+  /// Chats travel with a project, so a file may come from someone else. Agents only make plain IDs.
+  static func isPlain(_ session: String) -> Bool {
+    session.range(of: "^[A-Za-z0-9][A-Za-z0-9_-]*$", options: .regularExpression) != nil
+  }
 }
 
-// MARK: - Context
+/// Something the creator pointed at: a file, or a moment or area in one.
+struct Reference: Codable, Hashable {
+  /// Relative to the project.
+  var path: String
+  /// What the chip shows, such as "0:04" or "0:04–0:10".
+  var moment: String?
+  /// Exact wording for the agent.
+  var detail: String
 
-/// Each run is a fresh invocation, so every prompt carries its own bounded history.
-/// History since the last handoff is sent newest-first until the budget is spent;
-/// once older turns stop fitting, the context is "full" and a handoff is offered.
-enum ChatContext {
-  static let historyBudget = 12_000  // characters of history per prompt
-  static let messageCap = 1_500  // characters kept from any one past message
-  static let handoffCap = 240
-
-  /// The latest handoff line and the user/assistant turns after it.
-  static func window(_ messages: [ChatMessage]) -> (handoff: String?, turns: [ChatMessage]) {
-    var turns: [ChatMessage] = []
-    for message in messages.reversed() {
-      switch message.role {
-      case .handoff: return (message.handoffDetails ?? message.text, turns.reversed())
-      case .user, .assistant: turns.append(message)
-      case .note: continue
-      }
-    }
-    return (nil, turns.reversed())
+  var label: String {
+    let name = ((path as NSString).lastPathComponent as NSString).deletingPathExtension
+    let short = name.count > 20 ? name.prefix(9) + "…" + name.suffix(8) : name[...]
+    return moment.map { "\(short) · \($0)" } ?? String(short)
   }
+  var line: String { detail.isEmpty ? path : path + ", " + detail }
+}
 
-  static func isFull(_ messages: [ChatMessage]) -> Bool {
-    window(messages).turns.reduce(0) { $0 + entry($1).count } > historyBudget * 4 / 5
-  }
-
-  static func prompt(
-    project: String, messages: [ChatMessage], request: String, references: [String]
-  ) -> String {
-    var parts = ["Project: projects/\(project) (chats on this project share its versions)."]
-    let history = transcript(messages)
-    if !history.isEmpty { parts.append("Conversation so far:\n" + history) }
-    parts.append("Latest request:\n" + (request.isEmpty ? "(see references)" : request))
-    if !references.isEmpty {
-      parts.append(
-        "Attached references:\n"
-          + references.map { "- " + oneLine($0, cap: 600) }.joined(separator: "\n"))
-    }
-    return parts.joined(separator: "\n\n")
-  }
-
-  static func handoffPrompt(project: String, messages: [ChatMessage]) -> String {
-    """
-    Write one short summary line for projects/\(project), then a compact handoff of at most 1200 characters.
-    Include approved choices, exact must-keep wording, versions and key paths, open questions and next steps. No cards or edits.
-
-    Conversation so far:
-    \(transcript(messages))
-    """
-  }
-
-  /// The first meaningful line of a reply, cleaned to a single bounded line.
-  static func handoffLine(_ reply: String) -> String {
-    let line =
-      reply.split(whereSeparator: \.isNewline)
-      .map { $0.trimmingCharacters(in: .whitespaces) }
-      .first { !$0.isEmpty && !$0.hasPrefix("```") } ?? ""
-    return oneLine(line, cap: handoffCap)
-  }
-
-  static func oneLine(_ text: String, cap: Int) -> String {
-    let flat = text.split(whereSeparator: \.isNewline).joined(separator: " ")
-      .trimmingCharacters(in: .whitespaces)
-    return flat.count > cap ? String(flat.prefix(cap - 1)) + "…" : flat
-  }
-
-  private static func transcript(_ messages: [ChatMessage]) -> String {
-    let (handoff, turns) = window(messages)
-    var lines: [String] = []
-    var used = 0
-    var omitted = 0
-    for message in turns.reversed() {
-      let line = entry(message)
-      if used + line.count > historyBudget {
-        omitted = turns.count - lines.count
-        break
-      }
-      used += line.count
-      lines.append(line)
-    }
-    if omitted > 0 { lines.append("(\(omitted) earlier messages left out)") }
-    if let handoff { lines.append("Handoff from earlier context: " + handoff) }
-    return lines.reversed().joined(separator: "\n\n")
-  }
-
-  private static func entry(_ message: ChatMessage) -> String {
-    var text = message.text
-    if text.count > messageCap {
-      text = String(text.prefix(messageCap / 2)) + "\n…\n" + String(text.suffix(messageCap / 2))
-    }
-    if !message.references.isEmpty {
-      text +=
-        "\n(references: " + message.references.map { oneLine($0, cap: 200) }.joined(separator: "; ")
-        + ")"
-    }
-    return (message.role == .user ? "User: " : "RAIL: ") + text
+struct ChatDraft: Codable, Equatable {
+  var text = ""
+  var references: [Reference] = []
+  var isEmpty: Bool {
+    text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && references.isEmpty
   }
 }
 
@@ -136,6 +72,7 @@ struct RailCard: Decodable, Equatable {
   let title: String?
   let note: String?
 
+  var reference: Reference { Reference(path: path, moment: nil, detail: title ?? "") }
   var kind: Kind? { RailCards.kind(of: path) }
   var name: String { title?.isEmpty == false ? title! : (path as NSString).lastPathComponent }
 }
@@ -143,10 +80,19 @@ struct RailCard: Decodable, Equatable {
 enum ChatSegment: Equatable {
   case text(String)
   case cards([RailCard])
+  /// A preference the agent wants to add, change or drop.
+  case ask(PreferenceChange)
+  /// Preferences that shaped this cut.
+  case used([String])
 }
 
 enum RailCards {
-  static let fence = "rail-card"
+  /// The blocks an agent can add to a message. Each holds JSON.
+  private static let fences: [String: (Data) -> ChatSegment?] = [
+    "rail-card": { parse($0).map(ChatSegment.cards) },
+    "rail-preference": { try? .ask(JSONDecoder().decode(PreferenceChange.self, from: $0)) },
+    "rail-used": { try? .used(JSONDecoder().decode([String].self, from: $0)) },
+  ]
   static let maxPerCarousel = 12
 
   static func kind(of path: String) -> RailCard.Kind? {
@@ -158,7 +104,7 @@ enum RailCards {
     }
   }
 
-  /// Root-relative, no scheme, no absolute or home paths, no `.`/`..` components.
+  /// Project-relative, no scheme, no absolute or home paths, no `.`/`..` components.
   static func isSafe(_ path: String) -> Bool {
     guard !path.isEmpty, path.count < 512, !path.hasPrefix("/"), !path.hasPrefix("~"),
       !path.contains("\\"), !path.contains(":"), !path.contains("\0")
@@ -197,7 +143,7 @@ enum RailCards {
     var index = 0
     while index < lines.count {
       let line = lines[index]
-      guard isOpening(line),
+      guard let read = opening(line),
         let close = lines[(index + 1)...].firstIndex(where: {
           $0.trimmingCharacters(in: .whitespaces) == "```"
         })
@@ -208,12 +154,17 @@ enum RailCards {
       }
 
       let body = lines[(index + 1)..<close].joined(separator: "\n")
-      if let cards = parse(body) {
+      if let segment = read(Data(body.utf8)) {
         flush()
-        if case .cards(let previous)? = segments.last {
-          segments[segments.count - 1] = .cards(Array((previous + cards).prefix(maxPerCarousel)))
-        } else {
-          segments.append(.cards(Array(cards.prefix(maxPerCarousel))))
+        if case .cards(let cards) = segment {
+          var previous: [RailCard] = []
+          if case .cards(let last)? = segments.last {
+            previous = last
+            segments.removeLast()
+          }
+          segments.append(.cards(Array((previous + cards).prefix(maxPerCarousel))))
+        } else if segment != .used([]) {
+          segments.append(segment)
         }
       } else {
         prose.append(contentsOf: lines[index...close])
@@ -224,8 +175,22 @@ enum RailCards {
     return segments
   }
 
-  static func parse(_ json: String) -> [RailCard]? {
-    guard let data = json.data(using: .utf8) else { return nil }
+  /// The preferences a message asks about, by their place in it.
+  static func asks(_ text: String) -> [(index: Int, change: PreferenceChange)] {
+    segments(text).enumerated().compactMap { index, segment in
+      if case .ask(let change) = segment { (index, change) } else { nil }
+    }
+  }
+
+  /// A message still being written, without a block that hasn't closed yet.
+  static func visible(_ partial: String) -> String {
+    guard let open = partial.range(of: "```rail-", options: .backwards),
+      !partial[open.upperBound...].contains("```")
+    else { return partial }
+    return String(partial[..<open.lowerBound])
+  }
+
+  private static func parse(_ data: Data) -> [RailCard]? {
     let decoder = JSONDecoder()
     let cards =
       (try? decoder.decode([RailCard].self, from: data))
@@ -236,53 +201,47 @@ enum RailCards {
     return cards
   }
 
-  private static func isOpening(_ line: Substring) -> Bool {
+  private static func opening(_ line: Substring) -> ((Data) -> ChatSegment?)? {
     let trimmed = line.trimmingCharacters(in: .whitespaces)
-    guard trimmed.hasPrefix("```") else { return false }
-    return trimmed.dropFirst(3).trimmingCharacters(in: .whitespaces) == fence
+    guard trimmed.hasPrefix("```") else { return nil }
+    return fences[trimmed.dropFirst(3).trimmingCharacters(in: .whitespaces)]
   }
 }
 
 // MARK: - Mentions
 
-enum MentionKind {
-  case project, version, clip, music, sfx, asset
+enum MentionKind: String {
+  case cut = "Cut"
+  case export = "Export"
+  case footage = "Footage"
+  case photo = "Photo"
+  case sound = "Sound"
+  case file = "File"
 
   init(path: String) {
-    let parts = path.split(separator: "/")
-    switch parts.first {
-    case "music": self = .music
-    case "sfx": self = .sfx
-    case "projects" where parts.count == 2: self = .project
-    case "projects"
-    where parts.count > 3
-      && (["versions", "renders", "samples"].contains(parts[2])
-        || parts[2...].starts(with: ["work", "previews"])):
-      self = .version
-    case "projects" where parts.count > 3 && parts[2] == "clips": self = .clip
-    default: self = .asset
-    }
-  }
-
-  var label: String {
-    switch self {
-    case .project: "Project"
-    case .version: "Version"
-    case .clip: "Clip"
-    case .music: "Music"
-    case .sfx: "Sound effect"
-    case .asset: "Asset"
+    let url = URL(fileURLWithPath: path)
+    let folder = path.split(separator: "/").first.map(String.init) ?? ""
+    if url.isSound {
+      self = .sound
+    } else if url.isPhoto {
+      self = .photo
+    } else if url.isMovie {
+      self =
+        Project.footageFolders.contains(folder)
+        ? .footage : Project.exportFolders.contains(folder) ? .export : .cut
+    } else {
+      self = .file
     }
   }
 
   var symbol: String {
     switch self {
-    case .project: "folder"
-    case .version: "square.stack.3d.up"
-    case .clip: "film"
-    case .music: "music.note"
-    case .sfx: "speaker.wave.2"
-    case .asset: "doc"
+    case .cut: "square.stack.3d.up"
+    case .export: "square.and.arrow.up"
+    case .footage: "film"
+    case .photo: "photo"
+    case .sound: "waveform"
+    case .file: "doc"
     }
   }
 }
@@ -305,12 +264,9 @@ enum Mentions {
     return String(text[..<at]) + token + " "
   }
 
-  /// Best matches: name prefix, then name, then path; this project's items first.
-  static func matches(_ query: String, in all: [String], project: String, limit: Int = limit)
-    -> [String]
-  {
+  /// Best matches: name prefix, then name, then path.
+  static func matches(_ query: String, in all: [String], limit: Int = limit) -> [String] {
     let q = query.lowercased()
-    let local = "projects/\(project)"
     var scored: [(score: Int, path: String)] = []
     for path in all {
       let lower = path.lowercased()
@@ -325,81 +281,9 @@ enum Mentions {
       } else {
         continue
       }
-      let isLocal = path == local || path.hasPrefix(local + "/")
-      scored.append((score * 2 + (isLocal ? 0 : 1), path))
+      scored.append((score, path))
     }
     scored.sort { $0.score != $1.score ? $0.score < $1.score : $0.path.count < $1.path.count }
     return scored.prefix(limit).map(\.path)
-  }
-}
-
-// MARK: - References
-
-/// Short chip labels for raw references such as
-/// "projects/demo/work/previews/v2.mp4 Range 0:04.00 to 0:10.00 (t=…)" → "v2 · 0:04–0:10".
-/// The raw text still goes to the prompt and tooltips.
-enum ReferenceLabel {
-  private static let markers = [" Frame at ", " Area at ", " Range ", " Layer "]
-
-  static func compact(_ reference: String) -> String {
-    let flat = ChatContext.oneLine(reference, cap: 2_000)
-    let hit =
-      markers
-      .compactMap { marker in flat.range(of: marker).map { (range: $0, marker: marker) } }
-      .min { $0.range.lowerBound < $1.range.lowerBound }
-    let path = hit.map { String(flat[..<$0.range.lowerBound]) } ?? flat
-    guard path.contains("/") || !(path as NSString).pathExtension.isEmpty else { return ChatContext.oneLine(flat, cap: 32) }
-    let stem = ((path as NSString).lastPathComponent as NSString).deletingPathExtension
-    let name = stem.count > 20 ? String(stem.prefix(9)) + "…" + String(stem.suffix(8)) : stem
-    guard let hit else { return name }
-    let rest = flat[hit.range.upperBound...]
-    let detail: String
-    switch hit.marker {
-    case " Frame at ": detail = "frame " + clock(rest)
-    case " Area at ": detail = "area " + clock(rest)
-    case " Range ":
-      let ends = rest.components(separatedBy: " to ")
-      detail = ends.count > 1 ? clock(Substring(ends[0])) + "–" + clock(Substring(ends[1])) : "range"
-    default: detail = "layer " + (rest.split(separator: " ").first.map(String.init) ?? "")
-    }
-    return name + " · " + detail
-  }
-
-  static func kind(_ reference: String) -> MentionKind {
-    let flat = ChatContext.oneLine(reference, cap: 2_000)
-    let cut = markers.compactMap { flat.range(of: $0)?.lowerBound }.min() ?? flat.endIndex
-    return MentionKind(path: String(flat[..<cut]))
-  }
-
-  /// "0:03.00 (t=…)" → "0:03"; "1:02:03.50" → "1:02:03".
-  private static func clock(_ text: Substring) -> String {
-    let token = text.split(separator: " ").first.map(String.init) ?? ""
-    let trimmed = token.trimmingCharacters(in: CharacterSet(charactersIn: ",.():"))
-    return String(trimmed.split(separator: ".").first ?? Substring(trimmed))
-  }
-}
-
-// MARK: - Drafts
-
-struct ChatDraft: Codable, Equatable {
-  var text = ""
-  var references: [String] = []
-  var isEmpty: Bool { text.isEmpty && references.isEmpty }
-}
-
-// MARK: - Onboarding
-
-enum ChatSuggestions {
-  /// A first prompt the user can tap into the composer; nothing runs until they send it.
-  static func firstCut(project: String, mentions: [String]) -> String? {
-    let local = "projects/\(project)/"
-    let ours = mentions.filter { $0.hasPrefix(local) }
-    let clips = ours.filter { MentionKind(path: $0) == .clip }.count
-    guard clips > 0 else { return nil }
-    let footage = clips == 1 ? "my clip" : "my \(clips) clips"
-    if ours.contains(where: { MentionKind(path: $0) == .version }) {
-      return "Make a fresh cut from \(footage): open on the strongest moment, keep the best beats, add captions and music, under 30 seconds."
-    }
-    return "Make a first cut from \(footage): open on the strongest moment, keep the best beats, add captions and music, under 30 seconds."
   }
 }

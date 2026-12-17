@@ -1,0 +1,28 @@
+#!/bin/sh
+# Runs Rail's helpers. Works from a checkout, the Rail folder, or /usr/local/bin.
+set -eu
+here=$(CDPATH='' cd "$(dirname "$0")" && pwd)
+home=$here
+if [ ! -f "$here/tools/rail.py" ]; then
+  # Homebrew links this file from inside the app. The installer copies it.
+  link=$(readlink "$0" || true)
+  case $link in
+    */Contents/Resources/rail-headless/rail) app=${link%/Resources/*}/MacOS/rail ;;
+    *) app=/Applications/Rail.app/Contents/MacOS/rail ;;
+  esac
+  app=${RAIL_APP:-$app}
+  # The app knows where the folder is. It also creates it, or updates its tools after an upgrade.
+  if [ -x "$app" ]; then
+    home=$("$app" --setup)
+  elif [ -z "${RAIL_HOME:-}" ]; then
+    echo "Install the Rail app first. It sets up the Rail folder." >&2
+    exit 1
+  fi
+fi
+export RAIL_HOME=${RAIL_HOME:-$home}
+if [ -d "$RAIL_HOME/.runtime/bin" ]; then
+  export PATH="$RAIL_HOME/.runtime/bin:$PATH"
+elif [ -d "$RAIL_HOME/.venv/bin" ]; then
+  export PATH="$RAIL_HOME/.venv/bin:$PATH"
+fi
+exec python3 -Bs "$RAIL_HOME/tools/rail.py" "$@"

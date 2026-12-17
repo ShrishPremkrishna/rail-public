@@ -1,19 +1,14 @@
 import SwiftUI
 
-/// Native viewer for one movie: AVFoundation playback, filmstrip timeline, frame/area/range
-/// references for chat, trim and layer moves. Each instance plays on its own.
+/// Plays one movie and lets the creator point at a frame, a spot, an area or a range.
 ///
-/// Keys (when focused): space play/pause, ←/→ step a frame, I/O set range in/out, esc clears.
+/// With focus, Space plays or pauses, ←/→ step a frame, F references it, I/O set a range, Esc clears.
 struct RailViewer: View {
   let url: URL
   let revision: Date
-  let layers: [RailLayer]
-  let onReference: (String) -> Void
-  let onTrim: ((Double, Double) -> Void)?
-  let onMove: ((String, Double, Double) -> Void)?
+  @ObservedObject var model: ViewerModel
+  let onPoint: (Moment) -> Void
 
-  @StateObject private var model = ViewerModel()
-  @State private var selection: ClosedRange<Double>?
   @State private var notice: String?
   @State private var noticeToken = 0
   @FocusState private var focused: Bool
@@ -25,19 +20,26 @@ struct RailViewer: View {
 
   var body: some View {
     VStack(spacing: 0) {
-      ViewerStage(
-        model: model, layers: layers, onMove: onMove, send: send, focus: { focused = true }
-      )
+      ViewerStage(model: model, send: send, focus: { focused = true })
       .overlay(alignment: .top) { noticeChip }
-      ViewerTimeline(model: model, layers: layers, selection: $selection, focus: { focused = true })
+      ViewerTimeline(model: model, selection: $model.selection, focus: { focused = true })
         .padding(.horizontal, 14)
         .padding(.top, 2)
       controls
     }
     .background(Color.railCanvas)
     .focusable()
-    .focusEffectDisabled()
     .focused($focused)
+    .accessibilityElement(children: .contain)
+    .accessibilityLabel("Video viewer")
+    .accessibilityHint(
+      "Space plays or pauses. Arrows step frames. I and O select a range. F adds the current frame to chat."
+    )
+    .onKeyPress("f") {
+      guard model.isReady else { return .ignored }
+      addFrame()
+      return .handled
+    }
     .onKeyPress(.space) {
       model.togglePlay()
       return .handled
@@ -51,23 +53,22 @@ struct RailViewer: View {
       return .handled
     }
     .onKeyPress(.escape) {
-      guard selection != nil else { return .ignored }
-      selection = nil
+      guard model.selection != nil else { return .ignored }
+      model.selection = nil
       return .handled
     }
     .onKeyPress(characters: CharacterSet(charactersIn: "iIoO")) { press in
       guard model.isReady else { return .ignored }
       let t = model.currentSeconds
       if press.characters.lowercased() == "i" {
-        selection = ViewerMath.range(
-          t, selection?.upperBound ?? model.duration, duration: model.duration)
+        model.selection = ViewerMath.range(
+          t, model.selection?.upperBound ?? model.duration, duration: model.duration)
       } else {
-        selection = ViewerMath.range(selection?.lowerBound ?? 0, t, duration: model.duration)
+        model.selection = ViewerMath.range(model.selection?.lowerBound ?? 0, t, duration: model.duration)
       }
       return .handled
     }
     .task(id: LoadKey(url: url, revision: revision)) {
-      selection = nil
       await model.load(url: url)
     }
     .onDisappear { model.teardown() }
@@ -83,23 +84,35 @@ struct RailViewer: View {
         model.togglePlay()
       }
       TimeReadout(clock: model.clock, duration: model.duration)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Playhead")
+        .accessibilityAdjustableAction { direction in
+          switch direction {
+          case .increment: model.step(frames: 1)
+          case .decrement: model.step(frames: -1)
+          @unknown default: break
+          }
+        }
+        .accessibilityAction(named: "Add current frame to chat", addFrame)
       Spacer(minLength: 6)
-      if let sel = selection {
+      if let sel = model.selection {
         ViewThatFits(in: .horizontal) {
           selectionActions(sel, labels: true, summary: true)
           selectionActions(sel, labels: true, summary: false)
           selectionActions(sel, labels: false, summary: false)
         }
       } else {
-        Text("Click frame to reference · drag to mark an area or range")
-          .font(.system(size: 11))
-          .foregroundStyle(.tertiary)
-          .lineLimit(1)
-          .truncationMode(.tail)
+        ViewThatFits(in: .horizontal) {
+          Text("Click the picture to point at something").fixedSize()
+          Color.clear.frame(width: 0, height: 1)
+        }
+        .font(.system(size: 11)).foregroundStyle(.tertiary)
       }
-      IconButton(symbol: model.isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill", help: "Mute")
-      {
-        model.isMuted.toggle()
+      IconButton(
+        symbol: model.isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill",
+        help: model.linked ? "Switch audio between cuts" : (model.isMuted ? "Unmute" : "Mute")
+      ) {
+        model.switchAudio()
       }
     }
     .disabled(!model.isReady)
@@ -112,7 +125,7 @@ struct RailViewer: View {
   {
     HStack(spacing: 4) {
       if summary {
-        Text("\(ViewerText.clock(sel.lowerBound))–\(ViewerText.clock(sel.upperBound))")
+        Text("\(Moment.clock(sel.lowerBound))–\(Moment.clock(sel.upperBound))")
           .font(.system(size: 11).monospacedDigit())
           .foregroundStyle(.secondary)
           .fixedSize()
@@ -124,22 +137,12 @@ struct RailViewer: View {
         model.play(range: sel)
       }
       QuietButton(
-        title: "Send to chat", symbol: "text.bubble", showsTitle: labels, prominent: true,
-        help: "Reference this range in chat"
+        title: "Add to chat", symbol: "text.bubble", showsTitle: labels, prominent: true,
+        help: "Point at this range in your next message"
       ) {
-        send(ViewerText.range(sel))
+        send(.range(sel))
       }
-      if let onTrim {
-        QuietButton(
-          title: "Trim", symbol: "scissors", showsTitle: labels,
-          help: "Trim the video to this range"
-        ) {
-          onTrim(sel.lowerBound, sel.upperBound)
-          selection = nil
-          show("Trim requested")
-        }
-      }
-      IconButton(symbol: "xmark", help: "Clear selection (esc)") { selection = nil }
+      IconButton(symbol: "xmark", help: "Clear selection (esc)") { model.selection = nil }
     }
     .fixedSize()
   }
@@ -161,8 +164,13 @@ struct RailViewer: View {
 
   // MARK: Actions
 
-  private func send(_ text: String) {
-    onReference(text)
+  private func addFrame() {
+    model.pause()
+    send(.frame(model.currentSeconds))
+  }
+
+  private func send(_ moment: Moment) {
+    onPoint(moment)
     show("Added to chat")
   }
 
@@ -186,9 +194,9 @@ private struct TimeReadout: View {
 
   var body: some View {
     HStack(spacing: 4) {
-      Text(ViewerText.clock(clock.time)).foregroundStyle(.primary)
+      Text(Moment.clock(clock.time)).foregroundStyle(.primary)
       Text("/").foregroundStyle(.tertiary)
-      Text(ViewerText.clock(duration)).foregroundStyle(.secondary)
+      Text(Moment.clock(duration)).foregroundStyle(.secondary)
     }
     .font(.system(size: 11, weight: .medium).monospacedDigit())
     .fixedSize()
@@ -207,6 +215,7 @@ private struct IconButton: View {
         .frame(width: 26, height: 26)
     }
     .buttonStyle(QuietButtonStyle())
+    .accessibilityLabel(help)
     .help(help)
   }
 }
@@ -229,6 +238,7 @@ private struct QuietButton: View {
       .frame(minWidth: 26, minHeight: 26)
     }
     .buttonStyle(QuietButtonStyle(prominent: prominent))
+    .accessibilityLabel(help)
     .help(help)
   }
 }

@@ -34,24 +34,26 @@ class ProjectTool(unittest.TestCase):
     def manifest(self, name):
         return json.loads((self.root / name / "project.json").read_text())
 
-    def test_new_makes_skeleton_and_refuses_overwrite(self):
+    def test_new_makes_the_same_folder_as_the_app_and_refuses_overwrite(self):
         self.run_tool("new", "museum", "--summary", "Why small museums are best")
         proj = self.root / "museum"
-        for d in ["clips", "broll", "transcripts", "samples", "work", "renders"]:
-            self.assertTrue((proj / d).is_dir(), d)
-        self.assertIn("museum", (proj / "brief.md").read_text())
-        m = self.manifest("museum")
-        self.assertEqual((m["name"], m["status"], m["clips"], m["broll"]), ("museum", "planning", [], []))
-        self.assertEqual(m["summary"], "Why small museums are best")
+        self.assertEqual({p.name for p in proj.iterdir()}, {"inputs", "versions", "project.json"})
+        self.assertEqual(self.manifest("museum"), {
+            "name": "museum", "displayName": "museum", "summary": "Why small museums are best"})
         r = self.run_tool("new", "museum", ok=False)
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("already exists", r.stderr)
-        self.assertNotEqual(self.run_tool("new", "../escape", ok=False).returncode, 0)
+        self.run_tool("new", "../escape")
+        self.assertTrue((self.root / "escape").is_dir())
 
-    def test_example_manifest_is_valid(self):
-        m = json.loads((REPO / "projects" / "_example" / "project.json").read_text())
-        for key in ["name", "created", "platform", "status", "summary", "clips", "broll", "music", "sfx", "renders"]:
-            self.assertIn(key, m)
+    def test_a_folder_brings_everything_in_it(self):
+        folder = self.media / "trip"
+        (folder / "day 2").mkdir(parents=True)
+        for name in ("script.txt", "day 2/logo.svg", ".DS_Store"):
+            (folder / name).write_text(name)
+        (folder / "link.txt").symlink_to(__file__)
+        self.run_tool("new", "trip", "--files", str(folder))
+        self.assertEqual({p.name for p in (self.root / "trip/inputs").iterdir()}, {"script.txt", "logo.svg"})
 
     @unittest.skipUnless(HAS_FFMPEG, "needs ffmpeg")
     def test_add_clip_and_broll_records_metadata(self):
@@ -68,18 +70,18 @@ class ProjectTool(unittest.TestCase):
                       "--source", "https://example.org/crater", "--license", "CC BY 4.0", "--credit", "Jane Doe")
         m = self.manifest("museum")
         c = m["clips"][0]
-        self.assertEqual(c["file"], "clips/talk.mp4")
-        self.assertEqual(m["clips"][1]["file"], "clips/talk-2.mp4")
+        self.assertEqual(c["file"], "inputs/talk.mp4")
+        self.assertEqual(m["clips"][1]["file"], "inputs/talk-2.mp4")
         self.assertAlmostEqual(c["duration"], 1.0, delta=0.1)
         self.assertAlmostEqual(c["fps"], 30.0, delta=0.01)
         self.assertEqual((c["width"], c["height"]), (108, 192))
         self.assertEqual(c["size"], clip.stat().st_size)
         self.assertEqual(c["original"], str(clip.resolve()))
         self.assertEqual(c["tags"], ["talking", "desk"])
-        self.assertEqual(c["transcript"], "transcripts/talk.json")
+        self.assertEqual(c["transcript"], "transcripts/inputs/talk.json")
         b = m["broll"][0]
-        self.assertEqual((b["file"], b["kind"], b["license"], b["credit"]), ("broll/crater.jpg", "photo", "CC BY 4.0", "Jane Doe"))
-        self.assertTrue((self.root / "museum" / "broll" / "crater.jpg").exists())
+        self.assertEqual((b["file"], b["kind"], b["license"], b["credit"]), ("inputs/crater.jpg", "photo", "CC BY 4.0", "Jane Doe"))
+        self.assertTrue((self.root / "museum" / "inputs" / "crater.jpg").exists())
         self.assertTrue(clip.exists())  # original untouched
 
     @unittest.skipUnless(HAS_FFMPEG, "needs ffmpeg")
@@ -105,9 +107,10 @@ class ProjectTool(unittest.TestCase):
         self.run_tool("new", "climbing")
         proj = self.root / "museum"
         m = self.manifest("museum")
-        m["clips"].append({"file": "clips/IMG_1.MOV", "about": "Standing at the crater rim", "tags": ["outdoor"],
-                           "transcript": "transcripts/IMG_1.json"})
-        m["broll"].append({"file": "broll/crater.jpg", "kind": "photo", "about": "Aerial crater photo", "tags": ["crater"]})
+        m["clips"] = [{"file": "clips/IMG_1.MOV", "about": "Standing at the crater rim", "tags": ["outdoor"],
+                           "transcript": "transcripts/IMG_1.json"}]
+        m["broll"] = [{"file": "broll/crater.jpg", "kind": "photo", "about": "Aerial crater photo", "tags": ["crater"]}]
+        (proj / "transcripts").mkdir()
         (proj / "project.json").write_text(json.dumps(m))
         (proj / "transcripts" / "IMG_1.json").write_text(json.dumps({
             "source": "/x/IMG_1.MOV", "language": "en",
@@ -128,10 +131,6 @@ class ProjectTool(unittest.TestCase):
         self.assertTrue(hits[0]["path"].endswith("museum/clips/IMG_1.MOV"))
 
         self.assertIn("no matches", self.run_tool("find", "zebra").stdout)
-
-    def test_find_skips_the_example(self):
-        shutil.copytree(REPO / "projects" / "_example", self.root / "_example")
-        self.assertIn("no matches", self.run_tool("find", "climbing").stdout)
 
 
 if __name__ == "__main__":

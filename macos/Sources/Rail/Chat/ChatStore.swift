@@ -1,235 +1,165 @@
 import Foundation
 
-/// Persisted chat tabs for one project, in root/.rail/chats/PROJECTNAME/:
-/// `tabs.json` (order and selection) plus one `<id>.json` per tab, so a save
-/// rewrites only the tab that changed. Closed tabs move to `closed/`, never deleted.
-@MainActor
-final class ChatStore: ObservableObject {
-  @Published private(set) var tabs: [ChatTab] = []
-  @Published var selectedID: UUID {
-    didSet { if oldValue != selectedID { saveIndex() } }
-  }
+/// The conversations of one project, saved as plain files in its `chats/` folder.
+@MainActor final class ChatStore: ObservableObject {
+  @Published private(set) var conversations: [Conversation] = []
+  @Published private(set) var selectedID: UUID
+  let drafts: ChatDrafts
+  @Published var failure: String?
 
   let folder: URL
-  /// Unsent drafts per tab. A separate object so typing redraws only the composer.
-  let drafts: ChatDrafts
+  private let project: URL
+  private let accounts: AgentAccounts
+  private let changed: () -> Void
+  private let tell: (String) -> Void
 
-  private struct Index: Codable {
-    var order: [UUID]
-    var selected: UUID?
-  }
-
-  convenience init(project: URL) {
-    let root = project.deletingLastPathComponent().deletingLastPathComponent()
-    self.init(
-      folder: root.appendingPathComponent(
-        ".rail/chats/\(project.lastPathComponent)", isDirectory: true))
-  }
-
-  init(folder: URL) {
-    self.folder = folder
-    self.drafts = ChatDrafts(file: folder.appendingPathComponent("drafts.json"))
-    let loaded = Self.load(folder)
-    let tabs = loaded.tabs.isEmpty ? [ChatTab()] : loaded.tabs
-    self.tabs = tabs
-    self.selectedID =
-      tabs.contains { $0.id == loaded.selected } ? loaded.selected! : tabs[tabs.count - 1].id
-    // A fresh first tab is written at once so a draft typed into it survives a reload.
-    if loaded.tabs.isEmpty { save(tabs[0]) }
-  }
-
-  var selected: ChatTab { tab(selectedID) ?? tabs[0] }
-
-  func tab(_ id: UUID) -> ChatTab? { tabs.first { $0.id == id } }
-
-  // MARK: Tabs
-
-  func newTab() {
-    let tab = ChatTab()
-    tabs.append(tab)
-    selectedID = tab.id
-    save(tab)
-  }
-
-  /// Copies a tab's history, up to and including `messageID` when given, into a new tab.
-  func branch(_ id: UUID, through messageID: UUID? = nil) {
-    guard let source = tab(id) else { return }
-    var messages = source.messages
-    if let messageID, let end = messages.firstIndex(where: { $0.id == messageID }) {
-      messages = Array(messages[...end])
-    }
-    var tab = ChatTab(
-      title: source.title == ChatTab.untitled ? source.title : "\(source.title) (branch)")
-    tab.messages = messages.map {
-      var copy = $0
-      copy.id = UUID()
-      return copy
-    }
-    if let index = tabs.firstIndex(where: { $0.id == id }) {
-      tabs.insert(tab, at: index + 1)
-    } else {
-      tabs.append(tab)
-    }
-    selectedID = tab.id
-    save(tab)
-  }
-
-  func close(_ id: UUID) {
-    guard let index = tabs.firstIndex(where: { $0.id == id }) else { return }
-    let closed = folder.appendingPathComponent("closed", isDirectory: true)
-    try? FileManager.default.createDirectory(at: closed, withIntermediateDirectories: true)
-    let file = url(for: id)
-    if FileManager.default.fileExists(atPath: file.path) {
-      try? FileManager.default.moveItem(
-        at: file, to: closed.appendingPathComponent(file.lastPathComponent))
-    }
-    tabs.remove(at: index)
-    drafts.remove(id)
-    if tabs.isEmpty {
-      tabs = [ChatTab()]
-      write(tabs[0], to: url(for: tabs[0].id))
-    }
-    if !tabs.contains(where: { $0.id == selectedID }) {
-      selectedID = tabs[min(index, tabs.count - 1)].id
-    } else {
-      saveIndex()
-    }
-  }
-
-  // MARK: Messages
-
-  func append(_ message: ChatMessage, to id: UUID) {
-    update(id) { tab in
-      if tab.title == ChatTab.untitled, message.role == .user {
-        let title = ChatContext.oneLine(
-          message.text.isEmpty ? (message.references.first ?? "") : message.text, cap: 28)
-        if !title.isEmpty { tab.title = title }
-      }
-      tab.messages.append(message)
-    }
-  }
-
-  func insert(_ message: ChatMessage, before messageID: UUID, in id: UUID) {
-    update(id) { tab in
-      let index = tab.messages.firstIndex { $0.id == messageID } ?? tab.messages.endIndex
-      tab.messages.insert(message, at: index)
-    }
-  }
-
-  private func update(_ id: UUID, _ change: (inout ChatTab) -> Void) {
-    guard let index = tabs.firstIndex(where: { $0.id == id }) else { return }
-    change(&tabs[index])
-    save(tabs[index])
-  }
-
-  // MARK: Disk
-
-  private func url(for id: UUID) -> URL { folder.appendingPathComponent("\(id.uuidString).json") }
-
-  private func save(_ tab: ChatTab) {
-    write(tab, to: url(for: tab.id))
-    saveIndex()
-  }
-
-  private func saveIndex() {
-    write(
-      Index(order: tabs.map(\.id), selected: selectedID),
-      to: folder.appendingPathComponent("tabs.json"))
-  }
-
-  private func write<T: Encodable>(_ value: T, to url: URL) {
-    do {
-      try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-      let encoder = JSONEncoder()
-      encoder.dateEncodingStrategy = .iso8601
-      try encoder.encode(value).write(to: url, options: .atomic)
-    } catch {
-      NSLog("Rail chat save failed: \(error.localizedDescription)")
-    }
-  }
-
-  private static func load(_ folder: URL) -> (tabs: [ChatTab], selected: UUID?) {
+  /// `tell` gets one line when an agent finishes or needs an answer.
+  init(
+    project: URL, accounts: AgentAccounts, changed: @escaping () -> Void = {},
+    tell: @escaping (String) -> Void = { _ in }
+  ) {
+    self.project = project
+    self.accounts = accounts
+    self.changed = changed
+    self.tell = tell
+    folder = project.appending(path: "chats")
     let decoder = JSONDecoder()
     decoder.dateDecodingStrategy = .iso8601
-    let index = (try? Data(contentsOf: folder.appendingPathComponent("tabs.json")))
-      .flatMap { try? decoder.decode(Index.self, from: $0) }
-    let files =
-      (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil))
-      ?? []
-    var byID: [UUID: ChatTab] = [:]
-    for file in files where file.pathExtension == "json"
-      && !["tabs.json", "drafts.json"].contains(file.lastPathComponent)
-    {
-      guard let data = try? Data(contentsOf: file),
-        let tab = try? decoder.decode(ChatTab.self, from: data)
-      else { continue }
-      byID[tab.id] = tab
+    var chats = folder.children.filter { UUID(uuidString: $0.deletingPathExtension().lastPathComponent) != nil }
+      .compactMap { try? decoder.decode(Chat.self, from: Data(contentsOf: $0)) }
+      .sorted { $0.created < $1.created }
+    for index in chats.indices where chats[index].session.map(Chat.isPlain) == false {
+      chats[index].session = nil
     }
-    // Indexed order first; any tab file missing from the index follows by creation date.
-    var ordered = (index?.order ?? []).compactMap { byID.removeValue(forKey: $0) }
-    ordered += byID.values.sorted { $0.created < $1.created }
-    return (ordered, index?.selected)
+    drafts = ChatDrafts(file: folder.appending(path: ".drafts.json"))
+    for index in chats.indices where chats[index].unfinished == true {
+      chats[index].unfinished = nil
+      chats[index].messages.append(
+        ChatMessage(role: .note, text: "Rail closed while this was being worked on. Say “continue” to pick it up."))
+    }
+    if chats.isEmpty { chats = [Chat(agent: accounts.settings.agent)] }
+    selectedID = chats.max { $0.latest < $1.latest }!.id
+    conversations = chats.map(open)
+  }
+
+  var selected: Conversation { conversations.first { $0.id == selectedID } ?? conversations[0] }
+  var isWorking: Bool { conversations.contains { $0.working != nil } }
+  var isAsking: Bool { conversations.contains { !$0.approvals.isEmpty } }
+
+  func select(_ id: UUID) { selectedID = id }
+
+  func add() {
+    if let empty = conversations.first(where: { $0.chat.messages.isEmpty }) {
+      selectedID = empty.id
+      return
+    }
+    let conversation = open(Chat(agent: accounts.settings.agent))
+    conversations.append(conversation)
+    selectedID = conversation.id
+  }
+
+  /// Closed chats stay on disk in `chats/closed`.
+  func close(_ id: UUID) {
+    guard let index = conversations.firstIndex(where: { $0.id == id }) else { return }
+    let conversation = conversations[index]
+    guard conversation.working == nil else { return }
+    conversation.close()
+    do {
+      let file = file(id)
+      if file.exists {
+        let closed = folder.appending(path: "closed")
+        try FileManager.default.createDirectory(at: closed, withIntermediateDirectories: true)
+        try FileManager.default.moveItem(at: file, to: closed.appending(path: file.lastPathComponent))
+      }
+    } catch {
+      failure = error.localizedDescription
+      return
+    }
+    conversations.remove(at: index)
+    drafts[id] = ChatDraft()
+    if conversations.isEmpty { conversations = [open(Chat(agent: accounts.settings.agent))] }
+    if selectedID == id { selectedID = conversations[min(index, conversations.count - 1)].id }
+  }
+
+  func stopAll() {
+    for conversation in conversations { conversation.close() }
+  }
+
+  /// Adds something the creator pointed at to the visible chat's next message.
+  func point(at reference: Reference) {
+    if !drafts[selectedID].references.contains(reference) {
+      drafts[selectedID].references.append(reference)
+    }
+  }
+
+  // MARK: Files
+
+  private func open(_ chat: Chat) -> Conversation {
+    let accounts = accounts
+    let project = project
+    return Conversation(
+      chat,
+      setup: { kind in
+        Conversation.Setup(
+          root: accounts.root, project: project, mode: accounts.settings.mode,
+          choice: accounts.settings[kind])
+      },
+      save: { [weak self] in self?.save($0) },
+      changed: { [weak self] in
+        self?.objectWillChange.send()
+        self?.changed()
+      },
+      tell: tell)
+  }
+
+  private func file(_ id: UUID) -> URL { folder.appending(path: id.uuidString + ".json") }
+
+  private func save(_ chat: Chat) {
+    let encoder = JSONEncoder()
+    encoder.dateEncodingStrategy = .iso8601
+    encoder.outputFormatting = [.prettyPrinted, .withoutEscapingSlashes]
+    do {
+      try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+      try encoder.encode(chat).write(to: file(chat.id), options: .atomic)
+    } catch { failure = "Couldn't save this chat. " + error.localizedDescription }
   }
 }
 
-/// Unsent text and attached references per tab, kept in `drafts.json` beside the tabs so they
-/// survive tab switches, project navigation and relaunch. Writes are coalesced while typing.
-@MainActor
-final class ChatDrafts: ObservableObject {
-  @Published private var byTab: [UUID: ChatDraft]
+/// Unsent messages, kept in their own file. Separate from the store so that typing redraws only the
+/// message box.
+@MainActor final class ChatDrafts: ObservableObject {
+  @Published private var all: [UUID: ChatDraft]
   private let file: URL
-  private var pending: Task<Void, Never>?
+  private var saving: Task<Void, Never>?
 
   init(file: URL) {
     self.file = file
-    let saved = (try? Data(contentsOf: file))
-      .flatMap { try? JSONDecoder().decode([String: ChatDraft].self, from: $0) } ?? [:]
-    byTab = Dictionary(
-      uniqueKeysWithValues: saved.compactMap { key, value in UUID(uuidString: key).map { ($0, value) } })
+    all = (try? JSONDecoder().decode([UUID: ChatDraft].self, from: Data(contentsOf: file))) ?? [:]
   }
 
   subscript(id: UUID) -> ChatDraft {
-    get { byTab[id] ?? ChatDraft() }
+    get { all[id] ?? ChatDraft() }
     set {
-      guard newValue != byTab[id] ?? ChatDraft() else { return }
-      byTab[id] = newValue.isEmpty ? nil : newValue
-      scheduleSave()
+      all[id] = newValue.isEmpty && newValue.text.isEmpty ? nil : newValue
+      saving?.cancel()
+      saving = Task { [weak self] in
+        try? await Task.sleep(for: .milliseconds(400))
+        if !Task.isCancelled { self?.flush() }
+      }
     }
-  }
-
-  /// Adds references once each, keeping their order.
-  func attach(_ references: [String], to id: UUID) {
-    var draft = self[id]
-    for reference in references where !draft.references.contains(reference) {
-      draft.references.append(reference)
-    }
-    self[id] = draft
-  }
-
-  func remove(_ id: UUID) {
-    guard byTab.removeValue(forKey: id) != nil else { return }
-    flush()
   }
 
   func flush() {
-    pending?.cancel()
-    pending = nil
-    let saved = Dictionary(uniqueKeysWithValues: byTab.map { ($0.key.uuidString, $0.value) })
-    do {
-      try FileManager.default.createDirectory(
-        at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
-      try JSONEncoder().encode(saved).write(to: file, options: .atomic)
-    } catch {
-      NSLog("Rail chat draft save failed: \(error.localizedDescription)")
+    if all.isEmpty {
+      try? FileManager.default.removeItem(at: file)
+      return
     }
+    try? FileManager.default.createDirectory(
+      at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+    try? JSONEncoder().encode(all).write(to: file, options: .atomic)
   }
+}
 
-  private func scheduleSave() {
-    pending?.cancel()
-    pending = Task { [weak self] in
-      try? await Task.sleep(for: .milliseconds(400))
-      guard !Task.isCancelled else { return }
-      self?.flush()
-    }
-  }
+extension Chat {
+  var latest: Date { messages.last?.date ?? created }
 }

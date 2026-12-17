@@ -5,9 +5,9 @@ A recipe (PROJECT/versions/VERSION.json) lists layers on one timeline: video ran
 photos, text, captions, music and sound effects. `render` turns it into a quick preview or a full quality
 final (RAIL export.md). Read studio.md for the recipe format.
 
-  render PROJECT VERSION [--preview] [--preset instagram|tiktok|youtube] [--format mp4|mov] [--output ABSFILE]
-  init   PROJECT VERSION [--clip clips/a.mov ...] [--from OTHER_VERSION]
-  edit   PROJECT VERSION --trim START END | --untrim | --move LAYER_ID X Y
+  render PROJECT VERSION [--preview] [--preset source|instagram|tiktok|youtube] [--format mp4|mov] [--output ABSFILE]
+  init   PROJECT VERSION [--clip inputs/a.mov ...] [--from OTHER_VERSION] [--canvas source|landscape|square|portrait] [--fit contain|cover]
+  edit   PROJECT VERSION --trim START END | --untrim | --move LAYER_ID X Y | --layer ID [--cue N] --text LINE
   check  PROJECT VERSION
 
 PROJECT is the absolute project folder (ROOT/projects/NAME). The last stdout line is an absolute path:
@@ -30,6 +30,15 @@ import time
 from fractions import Fraction
 from pathlib import Path
 
+if __package__:
+    from . import history, render_store, layout
+    from .layout import VIDEO_EXT, IMAGE_EXT, AUDIO_EXT
+    from .provenance import validate_voice
+else:
+    import history, render_store, layout
+    from layout import VIDEO_EXT, IMAGE_EXT, AUDIO_EXT
+    from provenance import validate_voice
+
 try:
     import fcntl
 except ImportError:  # Windows: no stale-work sweep
@@ -38,15 +47,13 @@ except ImportError:  # Windows: no stale-work sweep
 SCHEMA = 1
 PRESETS = {"instagram": (1440, 2560, 900), "tiktok": (1080, 1920, 3600), "youtube": (1080, 1920, 180)}
 PREVIEW_SIZE = (720, 1280)
+CANVASES = {"portrait": Fraction(9, 16), "landscape": Fraction(16, 9), "square": Fraction(1), "source": None}
 PREVIEW_MAX_FPS = 30
 SR = 48000
 FORMATS = {".mp4": "mp4", ".m4v": "mp4", ".mov": "mov"}  # output file types and their containers
 LUFS = -14.0
 LIMIT = 10 ** (-1.5 / 20)            # limiter ceiling, -1.5 dBFS (export.md)
 CACHE_LIMIT = 3 * 1024 ** 3          # preview cache size kept per project
-VIDEO_EXT = {".mov", ".mp4", ".m4v", ".mkv", ".webm", ".avi", ".mts", ".3gp"}
-IMAGE_EXT = {".jpg", ".jpeg", ".png", ".webp", ".heic", ".heif", ".gif", ".bmp", ".tif", ".tiff"}
-AUDIO_EXT = {".mp3", ".wav", ".m4a", ".aac", ".ogg", ".oga", ".opus", ".flac", ".aif", ".aiff", ".caf"}
 ROOT_DIRS = ("music", "sfx", "library", "projects")
 SLUG = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
 COLOR = re.compile(r"^#[0-9A-Fa-f]{6}$")
@@ -163,9 +170,11 @@ def normalize(recipe):
     """Check a recipe's structure and fill defaults. Returns (layers, trim, fps); raises RecipeError."""
     if not isinstance(recipe, dict):
         raise RecipeError("the recipe must be a JSON object")
-    extra = set(recipe) - {"schema", "trim", "fps", "layers", "note"}
+    extra = set(recipe) - {"schema", "trim", "fps", "layers", "note", "canvas"}
     if extra:
-        raise RecipeError(f"unknown top-level key(s) {sorted(extra)}; allowed: schema, trim, fps, layers, note")
+        raise RecipeError(f"unknown top-level key(s) {sorted(extra)}; allowed: schema, trim, fps, layers, note, canvas")
+    if "canvas" in recipe and (not isinstance(recipe["canvas"], str) or recipe["canvas"] not in CANVASES):
+        raise RecipeError(f"canvas must be one of {sorted(CANVASES)}")
     if recipe.get("schema", SCHEMA) != SCHEMA:
         raise RecipeError(f"schema {recipe.get('schema')!r} is not supported (this studio reads schema {SCHEMA})")
     layers = recipe.get("layers")
@@ -196,6 +205,8 @@ def normalize(recipe):
                 raise RecipeError(f"{where}: missing {key}")
             elif sp_[1] is not None:
                 layer[key] = sp_[1]
+        if kind == "video" and "canvas" in recipe and raw.get("fit") is None:
+            layer["fit"] = "contain"
         if not SLUG.match(layer["id"]):
             raise RecipeError(f"{where}: id must be 1-64 letters, digits, - or _")
         if layer["id"] in seen:
@@ -208,6 +219,8 @@ def normalize(recipe):
         out.append(layer)
     if not out:
         raise RecipeError("the recipe has no layers")
+    if recipe.get("canvas") == "source" and not any(l["type"] in ("video", "image") for l in out):
+        raise RecipeError("canvas source needs a video or image. Choose landscape, square or portrait.")
     total = max(l["end"] for l in out)
     trim = recipe.get("trim")
     if trim is not None:
@@ -277,8 +290,10 @@ class Project:
         path = Path(path)
         if path in self._probe:
             return self._probe[path]
-        r = sp.run(["ffprobe", "-v", "error", "-show_entries",
-                    "stream=index,codec_type,codec_name,width,height,r_frame_rate,avg_frame_rate,color_transfer,"
+        # In a tiled HEIC the first stream describes one tile. The grid has the picture dimensions.
+        groups = ["-show_stream_groups"] if path.suffix.lower() in (".heic", ".heif") else []
+        r = sp.run(["ffprobe", "-v", "error", *groups, "-show_entries",
+                    "stream=index,codec_type,codec_name,width,height,sample_aspect_ratio,r_frame_rate,avg_frame_rate,color_transfer,"
                     "duration:stream_side_data=rotation:format=duration", "-of", "json", str(path)],
                    capture_output=True, text=True)
         if r.returncode:
@@ -313,10 +328,19 @@ class Project:
             if "rotation" in sd:
                 rot = int(sd["rotation"])
         w, h = (v.get("width"), v.get("height")) if v else (None, None)
+        for group in data.get("stream_groups", []):
+            if group.get("type") == "Tile Grid" and group.get("components"):
+                grid = group["components"][0]
+                w, h = grid.get("width", w), grid.get("height", h)
+                break
+        try:
+            sar = Fraction(((v or {}).get("sample_aspect_ratio") or "1:1").replace(":", "/")) or Fraction(1)
+        except (ValueError, ZeroDivisionError):
+            sar = Fraction(1)
         if rot % 180 and w and h:
-            w, h = h, w
+            w, h, sar = h, w, 1 / sar
         info = {"duration": dur, "video": v is not None, "audio": a is not None, "fps": fps, "width": w, "height": h,
-                "rotation": rot, "transfer": (v or {}).get("color_transfer")}
+                "aspect": w * sar / h if w and h else None, "rotation": rot, "transfer": (v or {}).get("color_transfer")}
         self._probe[path] = info
         return info
 
@@ -326,14 +350,36 @@ def media_kind(path):
     return "image" if ext in IMAGE_EXT else "audio" if ext in AUDIO_EXT else "video"
 
 
+def check_color(info, src):
+    if info["transfer"] == "smpte2084":
+        raise RecipeError(f"{src}: PQ HDR needs tone mapping before rendering. Export an SDR BT.709 copy "
+                          "in a color-managed editor, add it as a new clip and use that copy in this version.")
+
+
 def sources(project, layers, check_ranges=True):
     """Resolve and probe every file a layer uses. Fills layer["_src"], ["_voice"], ["_transcript"]."""
+    # Resolve the full cut before the first probe. A disconnected drive may
+    # account for many broken references, including separate voice files.
+    errors = {}
+    for layer in layers:
+        for key in ("src", "voice", "transcript"):
+            if layer.get(key):
+                where = f"layer {layer['id']!r}" + ("" if key == "src" else " " + key)
+                try:
+                    layer["_" + key] = project.resolve(layer[key], where)
+                except RecipeError as error:
+                    errors.setdefault(layer[key], str(error))
+    if errors:
+        raise RecipeError("\n".join(errors.values()) +
+                          "\nCheck the files with rail inventory or restore a missing input with rail relink.")
+    checked_voice = set()
     for l in layers:
         where = f"layer {l['id']!r}"
         if "src" not in l:
             continue
-        l["_src"] = project.resolve(l["src"], where)
         info = project.probe(l["_src"])
+        if l["type"] in ("video", "image"):
+            check_color(info, l["src"])
         if l["type"] == "video":
             if not info["video"]:
                 raise RecipeError(f"{where}: {l['src']} has no picture")
@@ -342,13 +388,23 @@ def sources(project, layers, check_ranges=True):
             if check_ranges and dur is not None and used > dur + 0.05:
                 raise RecipeError(f"{where}: needs {l['src']} up to {used:.3f} s but it is {dur:.3f} s long "
                                   f"(shorten end, lower in or speed)")
-            l["_voice"] = project.resolve(l["voice"], f"{where} voice") if l.get("voice") else None
-            if l.get("transcript"):
-                l["_transcript"] = project.resolve(l["transcript"], f"{where} transcript")
+            if l.get("voice"):
+                try:
+                    pair = (l["_src"], l["_voice"])
+                    if pair not in checked_voice:
+                        validate_voice(*pair)
+                        checked_voice.add(pair)
+                except (ValueError, OSError) as error:
+                    raise RecipeError(f"{where}: {error}") from error
             else:
+                l["_voice"] = None
+            if not l.get("transcript"):
                 src = l["_src"]
-                guess = (src.parent.parent / "transcripts" / f"{src.stem}.json") if src.parent.name in (
-                    "clips", "broll") else None
+                guess = (src.parent.parent / layout.transcript_for(src)) if src.parent.name in (
+                    *layout.SOURCES, "broll") else None
+                if guess and not guess.resolve().is_relative_to(project.root):
+                    raise RecipeError(f"{where}: transcript leads outside the workspace")
+                l["_default_transcript"] = guess
                 l["_transcript"] = guess if guess and guess.is_file() else None
         elif l["type"] == "image":
             if not info["video"]:
@@ -362,9 +418,9 @@ def sources(project, layers, check_ranges=True):
 
 # ---------------------------------------------------------------- recipe files
 
-def load_recipe(path):
+def load_recipe(path, data=None):
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        return json.loads(path.read_bytes() if data is None else data)
     except FileNotFoundError:
         raise RecipeError(f"no recipe at {path}; run init first")
     except json.JSONDecodeError as e:
@@ -383,39 +439,30 @@ def write_recipe(path, recipe):
 
 
 def default_sources(project):
-    """What init uses without --clip: the project's clips, or for an older project with no recipes but a
-    finished render or sample, that file (captions and sound are already in it)."""
-    d = project.dir
-    has_recipes = any((d / "versions").glob("*.json"))
-    if not has_recipes:
-        renders = sorted((p for p in (d / "renders").glob("*") if p.suffix.lower() in VIDEO_EXT and p.is_file()),
-                         key=lambda p: (p.stat().st_mtime, p.name))
-        if renders:
-            return [renders[-1].relative_to(d).as_posix()], True
-        if (d / "samples" / "sample.mp4").is_file():
-            return ["samples/sample.mp4"], True
-    clips = []
-    try:
-        manifest = json.loads((d / "project.json").read_text(encoding="utf-8"))
-        clips = [c["file"] for c in manifest.get("clips", []) if isinstance(c, dict) and isinstance(c.get("file"), str)]
-    except (OSError, ValueError):
-        pass
-    clips = [c for c in clips if (d / c).is_file() and Path(c).suffix.lower() in VIDEO_EXT]
-    if not clips:
-        clips = sorted(p.relative_to(d).as_posix() for p in (d / "clips").glob("*")
-                       if p.is_file() and p.suffix.lower() in VIDEO_EXT and not p.name.startswith("."))
-    return clips, False
+    """Recorded takes, then additions from disk. Missing recorded takes must stay visible."""
+    folder = project.dir
+    rows = layout.media(folder, layout.manifest(folder))["clips"]
+    clips = [row["file"] for row in rows if Path(row["file"]).suffix.lower() in VIDEO_EXT]
+    if clips:
+        return clips
+    if not any((folder / "versions").glob("*.json")):
+        finished = [name for directory in ("renders", "exports", "versions")
+                    for name in layout.files(folder, directory, VIDEO_EXT)]
+        if finished:
+            return [max(finished, key=lambda name: ((folder / name).stat().st_mtime_ns, name))]
+        if (folder / "samples/sample.mp4").is_file():
+            return ["samples/sample.mp4"]
+    return []
 
 
-def build_init(project, clips=None):
-    finished = False
-    if not clips:
-        clips, finished = default_sources(project)
+def build_init(project, clips=None, *, fit=None):
+    # Existing transcripts and cleaned tracks are evidence, never implicit edit decisions.
+    clips = clips or default_sources(project)
     if not clips:
         raise RecipeError("the project has no clips, renders or sample to start a recipe from")
-    layers, t, captioned = [], 0.0, False
+    layers, t = [], 0.0
     for i, rel in enumerate(clips, 1):
-        if media_kind(rel) != "video":
+        if Path(rel).suffix.lower() not in VIDEO_EXT:
             raise RecipeError(f"--clip {rel}: init takes video files")
         path = project.resolve(rel, f"--clip {rel}")
         info = project.probe(path)
@@ -425,21 +472,13 @@ def build_init(project, clips=None):
         dur = round(info["duration"], 3)
         layer = {"id": f"v{i}", "type": "video", "src": rel, "in": 0, "start": round(t, 3), "end": round(t + dur, 3),
                  "x": 0.5, "y": 0.5}
-        src_finished = finished or rel.startswith(("renders/", "samples/", "work/previews/"))
-        if src_finished:
+        if fit:
+            layer["fit"] = fit
+        if Path(rel).parent.as_posix() in layout.FINISHED:
             layer["captions"] = False
-        else:
-            voice = Path("work") / f"{path.stem}-voice.wav"
-            if (project.dir / voice).is_file():
-                layer["voice"] = voice.as_posix()
-            tr = path.parent.parent / "transcripts" / f"{path.stem}.json"
-            captioned |= tr.is_file()
         layers.append(layer)
         t += dur
-    if captioned:
-        layers.append({"id": "captions", "type": "captions", "start": 0, "end": round(t, 3), "x": 0.5,
-                       "y": round(CAPTION_Y, 4)})
-    return {"schema": SCHEMA, "layers": layers}
+    return {"schema": SCHEMA, "layers": layers, "canvas": "source"}
 
 
 def ensure_recipe(project, version):
@@ -596,6 +635,12 @@ def caption_cues(layer, layers):
                 continue
             a, s = v["in"], v["speed"]
             b = a + (v["end"] - v["start"]) * s
+            if __package__:
+                from . import words as speech
+            else:
+                import words as speech
+            if v.get("_src") and speech.stale_timing(v["_src"], v["_transcript"]):
+                raise RecipeError(f"Source changed for {v['src']}. Review its transcript before using automatic captions.")
             items, is_words = load_words(v["_transcript"])
             for w in items:
                 if a <= (w["start"] + w["end"]) / 2 < b:
@@ -671,29 +716,156 @@ def pick_fps(project, layers, fixed):
     return min(max(f, Fraction(30)), Fraction(60))  # Instagram's floor is 30; never above 60 (export.md)
 
 
-def geometry(l, bw, bh):
+def fit_size(aspect, w, h):
+    """Square-pixel size fitting a display aspect into an even-sized box."""
+    if not aspect or aspect <= 0:
+        raise RecipeError("Could not determine the picture's display aspect")
+    return even(min(w, h * aspect)), even(min(h, w / aspect))
+
+
+def canvas_size(aspect, short_side):
+    # Keep each orientation inside the same HD envelope, including unusual source ratios.
+    long_side = even(short_side * 16 / 9)
+    bounds = (long_side, short_side) if aspect >= 1 else (short_side, long_side)
+    return fit_size(aspect, *bounds)
+
+
+def canvas_aspect(project, layers, canvas):
+    if canvas != "source":
+        return CANVASES[canvas or "portrait"]
+    first = next(l for l in layers if l["type"] in ("video", "image"))
+    aspect = project.probe(first["_src"])["aspect"]
+    if not aspect or aspect <= 0:
+        raise RecipeError(f"Could not determine the display aspect for {first['src']}")
+    return aspect
+
+
+def geometry(l, bw, bh, *, to_bt709=False):
     """Crop and scale a source into a bw x bh box: `cover` fills it (zoom punches in around fx, fy),
-    `contain` fits inside it. The crop is taken from the original before scaling."""
+    `contain` already has a fitted box. The crop is taken from the original before scaling."""
     z, fx, fy = num(l["zoom"]), num(l["fx"]), num(l["fy"])
+    # Convert as we scale. Tagging unconverted SDR as BT.709 changes the decoded colors.
+    matrix = ":out_color_matrix=bt709:out_range=tv" if to_bt709 else ""
+    scale = f"scale={bw}:{bh}:flags=lanczos{matrix},setsar=1"
     if l["fit"] == "cover":
         a = num(Fraction(bw, bh))
         return (f"crop=w='floor(min(iw,ih*{a})/{z}/2)*2':h='floor(min(iw,ih*{a})/{z}/({a})/2)*2'"
-                f":x='(iw-ow)*{fx}':y='(ih-oh)*{fy}',scale={bw}:{bh}:flags=lanczos,setsar=1")
+                f":x='(iw-ow)*{fx}':y='(ih-oh)*{fy}',{scale}")
     crop = "" if l["zoom"] == 1 else f"crop=w='floor(iw/{z}/2)*2':h='floor(ih/{z}/2)*2':x='(iw-ow)*{fx}':y='(ih-oh)*{fy}',"
-    return crop + f"scale={bw}:{bh}:force_original_aspect_ratio=decrease:force_divisible_by=2:flags=lanczos,setsar=1"
+    return crop + scale
+
+
+def movie_path(project, version):
+    path = Path(version)
+    if (path.parent.as_posix() not in (*layout.SOURCES, *layout.FINISHED, "broll")
+            or path.suffix.lower() not in layout.VIDEO_EXT or path.name.startswith(".")
+            or version != path.as_posix() or "\\" in version):
+        raise RecipeError("Choose a project movie such as versions/opening.mp4")
+    movie = project.inside(version)
+    if movie.resolve() != movie or not movie.is_file():
+        raise RecipeError(f"Missing or linked movie: {version}")
+    return movie
+
+
+def file_name(text):
+    return re.sub(r"[^A-Za-z0-9_-]+", "-", text).strip("-_")[:64]
+
+
+def movie_name(movie):
+    return file_name(movie.stem) or "movie"
+
+
+def unused_export(project, name, preset, fmt):
+    """An export leaves the project, so its name starts with the title people know the project by."""
+    folder = project.dir.name
+    title = file_name(str(layout.manifest(project.dir).get("displayName") or folder)) or folder
+    known = name.lower().startswith((title.lower(), folder.lower()))
+    base = f"{name if known else f'{title}-{name}'}-{preset}"
+    index = 1
+    while True:
+        target = project.inside("renders", f"{base if index == 1 else f'{base}-{index}'}.{fmt}")
+        if not target.exists():
+            return target
+        index += 1
+
+
+def recipe_behind(project, movie):
+    """The recipe to render at full quality when a movie is its untouched preview, else None."""
+    record = render_store.preview_receipt(project, movie)
+    if not record:
+        return None
+    recipe = project.recipe_path(record["version"])
+    if recipe.is_file() and hashlib.sha256(recipe.read_bytes()).hexdigest() == record["receipt"]["recipe"]:
+        return record["version"], record["receipt"]["revision"]
+    log(f"warning: the recipe behind {movie.name} changed, so this exports the movie as it is")
+    return None
+
+
+def copy_export(project, movie, preset, fmt):
+    """The original is already finished. Copying it is instant and loses nothing."""
+    out = unused_export(project, movie_name(movie), preset, fmt)
+    project.mkdir("renders")
+    part = out.with_name(f".{out.name}.{os.getpid()}.part")
+    try:
+        shutil.copyfile(movie, part)
+        os.link(part, out)
+    finally:
+        part.unlink(missing_ok=True)
+    return out
 
 
 class Render:
-    def __init__(self, project, version, preview, preset, fmt, output):
-        self.p, self.version, self.preview = project, version, preview
-        recipe_path = ensure_recipe(project, version)
-        self.layers, trim, fixed = normalize(load_recipe(recipe_path))
+    def __init__(self, project, version, preview, preset, fmt, output, expected=None, no_clobber=False,
+                 unique_export=False, finish=False):
+        self.p, self.version, self.preview, self.finish = project, version, preview, finish
+        self.no_clobber = no_clobber
+        # A finished movie is already a version. Render the equivalent single
+        # layer in memory so repeated exports never manufacture extra edits.
+        self.source_file = None
+        if unique_export and "/" in version:
+            movie = movie_path(project, version)
+            self.source_file = version
+            self.version = movie_name(movie)
+            before = render_store.stamp(movie)
+            recipe = build_init(project, [version])
+            self.recipe_path = None
+            self.movie_recipe = data = json.dumps(recipe, sort_keys=True).encode()
+        else:
+            with render_store.project_lock(project.dir):
+                if unique_export or expected:
+                    self.recipe_path = project.recipe_path(version)
+                    if not self.recipe_path.is_file():
+                        raise RecipeError(f"No recipe named {version}. For a movie, use its path, e.g. versions/{version}.mp4")
+                else:
+                    self.recipe_path = ensure_recipe(project, version)
+                data = self.recipe_path.read_bytes()
+            recipe = load_recipe(self.recipe_path, data)
+        self.layers, trim, fixed = normalize(recipe)
+        self.preset = preset or ("source" if "canvas" in recipe else "instagram")
+        if self.preset == "source" and "canvas" not in recipe:
+            raise RecipeError("Set canvas in the recipe before exporting with --preset source.")
         sources(project, self.layers)
+        self.snapshot = render_store.fingerprint(data, project, self.layers)
+        revision = self.snapshot["revision"]
+        if self.source_file:
+            if self.snapshot["inputs"].get(version) != before:
+                raise RecipeError(f"{version} changed while opening. Refresh before exporting.")
+            revision = f"file-{before['size']}-{before['mtime']}"
+        if expected and revision != expected:
+            raise RecipeError(f"{version} changed. Refresh and review its preview before exporting.")
         if any(l["type"] in ("text", "captions") for l in self.layers):
             need_pillow()
-        self.W, self.H, self.max_len = PRESETS[preset]
+        aspect = canvas_aspect(project, self.layers, recipe.get("canvas"))
+        self.max_len, self.delivery = INF, None
         if preview:
-            self.W, self.H = PREVIEW_SIZE
+            self.W, self.H = canvas_size(aspect, PREVIEW_SIZE[0])
+        elif self.preset == "source":
+            self.W, self.H = canvas_size(aspect, 1080)
+        else:
+            width, height, self.max_len = PRESETS[self.preset]
+            self.W, self.H = fit_size(aspect, width, height)
+            if (self.W, self.H) != (width, height):
+                self.delivery = (width, height)
         fps = pick_fps(project, self.layers, fixed)
         self.F = min(fps, Fraction(PREVIEW_MAX_FPS)) if preview else fps
         self.t0, self.t1 = trim or (0.0, max(l["end"] for l in self.layers))
@@ -702,6 +874,8 @@ class Render:
             raise RecipeError("the trimmed timeline is shorter than one frame")
         self.dur = self.N / self.F
         self.fmt = fmt
+        if unique_export and not output:
+            output = str(unused_export(project, self.version, self.preset, fmt or "mp4"))
         self.out = self.output_path(output)
         self.work = project.mkdir("work", "studio")
         self.cache = project.mkdir("work", "studio", "cache")
@@ -717,8 +891,11 @@ class Render:
                 raise RecipeError("--output must be an absolute file path")
             if out.suffix.lower() not in FORMATS:
                 raise RecipeError("--output must end in .mp4, .m4v or .mov")
-        elif self.preview:
-            out = self.p.inside("work", "previews", f"{self.version}.mp4")
+        elif self.preview or self.finish:
+            # What the creator watches. Re-rendering a recipe updates its own movie and no other.
+            out = self.p.inside("versions", f"{self.version}.mp4")
+            if out.exists() and not out.is_symlink() and not render_store.preview_receipt(self.p, out):
+                raise RecipeError(f"versions/{out.name} is already a different cut. Give this recipe a new name.")
             self.fmt = "mp4"
         else:
             out = self.p.inside("renders", f"{self.version}.{self.fmt or 'mp4'}")
@@ -728,7 +905,8 @@ class Render:
         protected = {l[k] for l in self.layers for k in ("_src", "_voice", "_transcript") if l.get(k)}
         if out in protected or (out.exists() and out.resolve() in protected):
             raise RecipeError(f"won't write over {out.name}: this recipe reads it")
-        for folder in ("clips", "broll", "transcripts", "versions"):
+        cuts = () if not output and (self.preview or self.finish) else ("versions",)
+        for folder in (*layout.SOURCES, "broll", "audio", "transcripts", *cuts):
             if (d / folder).resolve() in out.parents:
                 raise RecipeError(f"won't write into the project's {folder}/ folder")
         if not self.fmt:
@@ -742,10 +920,10 @@ class Render:
         return (fa, fb, a) if fb > fa else None
 
     def box(self, l):
-        return even(l["w"] * self.W), even(l["h"] * self.H)
-
-    def geometry(self, l, bw, bh):
-        return geometry(l, bw, bh)
+        box = even(l["w"] * self.W), even(l["h"] * self.H)
+        if l["fit"] == "contain":
+            return fit_size(self.p.probe(l["_src"])["aspect"], *box)
+        return box
 
     # --- stage 1: one prepared asset per visual layer
     def video_job(self, l, win, tmpdir):
@@ -756,10 +934,8 @@ class Render:
         src_in = l["in"] + (vis - l["start"]) * l["speed"]
         src_len = n / self.F * l["speed"]
         hdr = info["transfer"] == "arib-std-b67"
-        if info["transfer"] == "smpte2084":
-            log(f"layer {l['id']}: PQ HDR source is not tone-mapped (no zscale); colours may look flat")
         chain = ",".join(filter(None, [
-            self.geometry(l, bw, bh), hlg_chain() if hdr else "", f"format=yuv420p,{BT709}",
+            geometry(l, bw, bh, to_bt709=not hdr), hlg_chain() if hdr else "", f"format=yuv420p,{BT709}",
             f"setpts=(PTS-STARTPTS)/{num(l['speed'])}", f"fps={num(self.F)}",
             f"tpad=stop_mode=clone:stop_duration={num(float(n / self.F) + 1)}"]))
         enc = (["-c:v", "libx264", "-preset", "veryfast", "-crf", "18"] if self.preview else
@@ -775,7 +951,7 @@ class Render:
 
     def image_job(self, l, tmpdir):
         bw, bh = self.box(l)
-        chain = f"{self.geometry(l, bw, bh)},format=rgba"
+        chain = f"{geometry(l, bw, bh)},format=rgba"
         key = digest("i2", file_id(l["_src"]), chain)
         out = self.cache / f"img-{key}.png"
         src = l["_src"]
@@ -842,7 +1018,7 @@ class Render:
             return None
         r = rail()
         bh = caption_band(sorted({t for _, _, t in frames}), self.W, self.H, l["size"])
-        key = digest("c2", frames, self.W, self.H, bh, l["size"], l["color"], num(self.F))
+        key = digest("captions", render_store.RENDERER_VERSION, frames, self.W, self.H, bh, l["size"], l["color"], num(self.F))
         folder = self.cache / f"cap-{key}"
         concat = folder / "captions.ffconcat"
         if not concat.exists():
@@ -941,6 +1117,7 @@ class Render:
                 bed.append((f"[duck{i}]", kind))
         else:
             g.append("[vmix]anull[voice]")
+        self.audio_intent = None if self.preview else ("voice" if voice else "music" if bed else "silent")
         g.append(f"{silence}[bs0]")
         g.append(f"[bs0]{''.join(lab for lab, _ in bed)}amix=inputs={len(bed) + 1}:normalize=0:duration=first[bed]")
         return g
@@ -970,13 +1147,18 @@ class Render:
             g.append(f"[{cur}][l{i}]overlay=x='round({x}*W-w/2)':y='round({y}*H-h/2)':eof_action=pass"
                      f":enable='between(n,{fa},{fb - 1})'[b{i + 1}]")
             cur = f"b{i + 1}"
-        g.append(f"[{cur}]format=yuv420p,{BT709}[vout]")
+        pad = ""
+        if self.delivery:
+            w, h = self.delivery
+            pad = f"pad={w}:{h}:(ow-iw)/2:(oh-ih)/2:black,"
+            log(f"fitting the full composition inside {w}x{h} with black padding for {self.preset}")
+        g.append(f"[{cur}]{pad}format=yuv420p,{BT709}[vout]")
         return g
 
     def execute(self):
         if self.dur > self.max_len and not self.preview:
             log(f"warning: {float(self.dur):.1f} s is longer than this platform takes ({self.max_len} s)")
-        if float(self.dur) < 3 and not self.preview:
+        if self.preset == "instagram" and float(self.dur) < 3 and not self.preview:
             log("warning: Instagram needs at least 3 s")
         self.out.parent.mkdir(parents=True, exist_ok=True)
         sweep(self.work, self.cache)
@@ -992,6 +1174,7 @@ class Render:
                 inputs.append(args)
                 return len(inputs) - 1
 
+            stems = None
             vg = self.video_graph(plan, add)
             if self.preview:
                 ag = self.audio_graph(add)
@@ -1006,7 +1189,7 @@ class Render:
                 add(["-i", str(stems[1])])
                 ag = [f"[{k}:a][{k + 1}:a]amix=inputs=2:normalize=0:duration=first,volume={gain:.2f}dB,"
                       f"alimiter=limit={LIMIT:.4f}:level=0:latency=1[aout]"]
-                enc = ["-fps_mode", "cfr", "-r", num(self.F), "-c:v", "libx264", "-preset", "slow", "-crf", "17",
+                enc = ["-fps_mode", "cfr", "-r", num(self.F), "-c:v", "libx264", "-preset", "medium", "-crf", "17",
                        "-profile:v", "high", "-bf", "2", "-g", str(max(1, round(self.F / 2))), "-flags", "+cgop",
                        "-c:a", "aac", "-b:a", "256k"]
             graph = tmpdir / "graph.txt"
@@ -1017,7 +1200,15 @@ class Render:
                  str(graph), "-map", "[vout]", "-map", "[aout]", *enc, "-pix_fmt", "yuv420p", "-ar", str(SR), "-ac", "2",
                  "-t", f"{float(self.dur):.6f}", "-map_metadata", "-1", "-movflags", "+faststart",
                  "-f", self.fmt, str(part)], "rendering")
-            os.replace(part, self.out)
+            with render_store.project_lock(self.p.dir):
+                data = self.recipe_path.read_bytes() if self.recipe_path else self.movie_recipe
+                current = render_store.fingerprint(data, self.p, self.layers)
+                if current != self.snapshot:
+                    raise RecipeError(f"{self.version} changed during rendering. Refresh and try again.")
+                render_store.publish(self.p, self.version, self.preset, self.out, part,
+                                     self.snapshot, stems, self.no_clobber, audio_intent=self.audio_intent,
+                                     source_file=self.source_file)
+                history.record(self.p.dir, ("Preview " if self.preview else "Finish " if self.finish else "Export ") + (self.source_file or self.version))
         finally:
             part.unlink(missing_ok=True)
             shutil.rmtree(tmpdir, ignore_errors=True)
@@ -1039,15 +1230,11 @@ class Render:
         g = self.audio_graph(add)
         graph = tmpdir / "audio.txt"
         graph.write_text(";\n".join(g), encoding="utf-8")
-        folder = self.p.mkdir("work", "studio", self.version)
-        voice, bed = folder / "voice-stem.wav", folder / "bed-stem.wav"
-        tv, tb = tmpdir / "voice.wav", tmpdir / "bed.wav"
+        tv, tb = tmpdir / "voice-stem.wav", tmpdir / "bed-stem.wav"
         log("mixing sound")
         run(["ffmpeg", "-nostdin", "-v", "error", "-y", *[a for i in inputs for a in i], "-/filter_complex", str(graph),
              "-map", "[voice]", "-c:a", "pcm_f32le", str(tv), "-map", "[bed]", "-c:a", "pcm_f32le", str(tb)], "mixing")
-        os.replace(tv, voice)
-        os.replace(tb, bed)
-        return voice, bed
+        return tv, tb
 
 
 def make(out, cmd, layer_id, tmpdir):
@@ -1111,7 +1298,7 @@ def remove_leftovers(d):
             # Never follow those records outside this project's own output directories.
             project = d.parents[2].resolve()
             if (part.is_absolute() and not part.is_symlink()
-                    and part.parent.resolve() in (project / "renders", project / "work" / "previews")
+                    and part.parent.resolve() in (project / "renders", project / "versions")
                     and re.fullmatch(r"\..+\.\d+\.part\.(mp4|mov|m4v)", part.name, re.I)):
                 part.unlink(missing_ok=True)
     except OSError:
@@ -1181,7 +1368,24 @@ def cmd_render(a):
         raise RecipeError("needs ffmpeg and ffprobe on PATH")
     if a.output and a.format and FORMATS.get(Path(a.output).suffix.lower(), a.format) != a.format:
         raise RecipeError(f"--output ends in {Path(a.output).suffix} but --format is {a.format}")
-    out = Render(Project(a.project), a.version, a.preview, a.preset, a.format, a.output).execute()
+    project = Project(a.project)
+    if a.export + a.preview + a.finish > 1:
+        raise RecipeError("Choose one: a preview, a finished cut or an export")
+    if a.finish and (a.output or a.format):
+        raise RecipeError("A finished cut is always versions/VERSION.mp4. Use an export for another place or format.")
+    version, expected = a.version, a.expect_revision
+    if a.export and "/" in version:
+        movie = movie_path(project, version)
+        finished = (render_store.preview_receipt(project, movie) or {}).get("preset")
+        copy = not a.output and not expected and a.format in (None, FORMATS.get(movie.suffix.lower()))
+        source = recipe_behind(project, movie)
+        if copy and (a.preset in ("source", finished) if finished else a.preset == "source" and not source):
+            print(copy_export(project, movie, a.preset, movie.suffix.lower().lstrip(".")))
+            return
+        if source:
+            version, expected = source[0], expected or source[1]
+    out = Render(project, version, a.preview, a.preset, a.format, a.output,
+                 expected, a.no_clobber or a.export, unique_export=a.export, finish=a.finish).execute()
     print(out)
 
 
@@ -1194,16 +1398,55 @@ def cmd_init(a):
         recipe = load_recipe(project.recipe_path(a.source))
         normalize(recipe)
     else:
-        recipe = build_init(project, a.clip)
+        recipe = build_init(project, a.clip, fit=a.fit)
+    if a.canvas:
+        recipe["canvas"] = a.canvas
     write_recipe(path, recipe)
+    print(path)
+
+
+def cmd_save(a):
+    """Install a complete timeline from an app, pipe or MCP client."""
+    project = Project(a.project)
+    path = project.recipe_path(a.version)
+    recipe = json.load(sys.stdin)
+    layers, _, _ = normalize(recipe)
+    sources(project, layers)
+    with render_store.project_lock(project.dir):
+        if a.replace_hash:
+            if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != a.replace_hash:
+                raise RecipeError(f"{a.version} changed while editing. Refresh before trying again.")
+            history.record(project.dir, "Before replacing " + a.version)
+            write_recipe(path, recipe)
+        else:
+            project.mkdir("versions")
+            write_new(project, path, recipe)
+        history.record(project.dir, "Save " + a.version)
     print(path)
 
 
 def cmd_edit(a):
     project = Project(a.project)
-    path = ensure_recipe(project, a.version)
-    recipe = load_recipe(path)
+    path = (project.recipe_path(a.version) if a.expect_revision or a.text is not None
+            else ensure_recipe(project, a.version))
+    data = path.read_bytes()
+    recipe = load_recipe(path, data)
     layers, _, _ = normalize(recipe)
+    if a.expect_revision:
+        sources(project, layers)
+        if render_store.fingerprint(data, project, layers)["revision"] != a.expect_revision:
+            raise RecipeError(f"{a.version} changed. Refresh and review its preview before editing.")
+    if a.text is not None:
+        layer = next((item for item in recipe["layers"] if item["id"] == a.layer), None)
+        if layer is None or not a.text.strip():
+            raise RecipeError("Choose an existing text layer or caption cue and enter nonempty text.")
+        if layer["type"] == "text" and a.cue is None:
+            layer["text"] = a.text
+        elif layer["type"] == "captions" and a.cue is not None and 1 <= a.cue <= len(layer.get("cues", [])):
+            layer["cues"][a.cue - 1]["text"] = a.text
+        else:
+            raise RecipeError("For a title omit --cue. For explicit captions use --cue 1 for the first cue. "
+                              "Correct automatic captions in the transcript.")
     if a.trim:
         s, e = a.trim
         total = max(l["end"] for l in layers)
@@ -1228,8 +1471,13 @@ def cmd_edit(a):
 def cmd_check(a):
     project = Project(a.project)
     path = project.recipe_path(a.version)
-    layers, trim, fixed = normalize(load_recipe(path))
+    recipe = load_recipe(path)
+    layers, trim, fixed = normalize(recipe)
     sources(project, layers)
+    if "canvas" in recipe:
+        aspect = canvas_aspect(project, layers, recipe["canvas"])
+        w, h = canvas_size(aspect, 1080)
+        print(f"canvas {recipe['canvas']}, {w}x{h} at export. Social presets fit the entire composition.")
     if any(l["type"] in ("text", "captions") for l in layers):
         need_pillow()
         print(f"captions and text: RAIL {rail_captions_path() or 'tools/captions.py (missing)'}")
@@ -1282,15 +1530,26 @@ def read_request(path):
     out = []
     for i, seg in enumerate(segs):
         where = f"segments[{i}]"
-        if not isinstance(seg, dict) or "version" not in seg or set(seg) - {"version", "start", "end"}:
-            raise RecipeError(f"{where} must have a version and optionally start and end, nothing else")
-        if not isinstance(seg["version"], str) or not SLUG.match(seg["version"]):
+        if not isinstance(seg, dict) or len(set(seg) & {"clip", "version"}) != 1:
+            raise RecipeError(f"{where} needs one clip or version as its source and nothing else")
+        key = "clip" if "clip" in seg else "version"
+        fields = {key, "start", "end", "title"}
+        if set(seg) - fields:
+            raise RecipeError(f"{where} accepts {sorted(fields)} and nothing else")
+        value = _value(where, key, seg[key], (STR, REQ))
+        if key == "version" and not SLUG.match(value):
             raise RecipeError(f"{where}: version must be a version name like v1 of this project")
+        if key == "clip" and (Path(value).parent.as_posix() not in (*layout.SOURCES, *layout.FINISHED, "broll")
+                              or Path(value).suffix.lower() not in VIDEO_EXT or Path(value).name.startswith(".")):
+            raise RecipeError(f"{where}: choose a project video")
+        piece = {key: value}
+        if "title" in seg:
+            piece["title"] = _value(where, "title", seg["title"], (STR, REQ))
         start = _value(where, "start", seg.get("start", 0), (NUM, REQ, 0, INF))
         end = None if seg.get("end") is None else _value(where, "end", seg["end"], (NUM, REQ, 0, INF))
         if end is not None and end <= start:
             raise RecipeError(f"{where}: end ({end}) must be after start ({start})")
-        out.append({"version": seg["version"], "start": start, "end": end})
+        out.append({**piece, "start": start, "end": end})
     return out
 
 
@@ -1299,14 +1558,21 @@ def compose(project, segments):
     Only layers that show in a window are copied; each is cut to it and moved onto the new clock, with its
     source in-point, caption cues and sound re-timed, so the result renders the same pieces from the
     original sources and stays an ordinary editable recipe."""
-    cache, layers_out, ids, notes, fps = {}, [], set(), [], None
+    cache, layers_out, ids, notes, fps, canvas = {}, [], set(), [], None, None
     t = 0.0
     for i, seg in enumerate(segments):
-        v = seg["version"]
+        v = seg.get("clip") or seg["version"]
         if v not in cache:
-            raw = load_recipe(project.recipe_path(v))
+            if "clip" in seg:
+                raw = build_init(project, [v])
+            else:
+                raw = load_recipe(project.recipe_path(v))
             cache[v] = (raw, normalize(raw))
         raw, norm = cache[v]
+        if i == 0:
+            canvas = raw.get("canvas")
+        elif raw.get("canvas") != canvas:
+            log(f"note: {v} uses a different canvas. Keeping the first version's canvas.")
         clock, length = displayed(norm)
         start, end = seg["start"], length if seg["end"] is None else seg["end"]
         if end > length + EPS:
@@ -1325,7 +1591,9 @@ def compose(project, segments):
             if e - s < EPS:
                 continue  # not on screen or heard in this window
             cut = s - nl["start"]
-            layer = json.loads(json.dumps(rl))  # its own keys as written, nothing else filled in
+            layer = json.loads(json.dumps(rl))
+            if nl["type"] == "video" and raw.get("canvas") != canvas and not layer.get("fit"):
+                layer["fit"] = "contain"
             layer["start"], layer["end"] = _t(s + shift), _t(e + shift)
             if nl["type"] == "video" and cut > 0:
                 layer["in"] = _t(nl["in"] + cut * nl["speed"])
@@ -1343,11 +1611,20 @@ def compose(project, segments):
             ids.add(lid)
             layer["id"] = lid
             layers_out.append(layer)
+        if "title" in seg:
+            title_id = f"title-{i+1}"
+            while title_id in ids:
+                title_id += "a"
+            ids.add(title_id)
+            layers_out.append({"type": "text", "id": title_id, "start": _t(t), "end": _t(t + end - start),
+                               "text": seg["title"], "x": 0.5, "y": 0.2})
         notes.append(f"{v} {start:g}-{end:g} s")
         t += end - start
     if not layers_out:
         raise RecipeError("nothing shows in those segments")
     recipe = {"schema": SCHEMA, "note": "Composed from " + ", then ".join(notes) + ".", "layers": layers_out}
+    if canvas:
+        recipe["canvas"] = canvas
     if fps is not None:
         recipe["fps"] = fps
     layers, _, _ = normalize(recipe)
@@ -1364,13 +1641,13 @@ def write_new(project, out, recipe):
     if not out.is_absolute() or out.suffix.lower() != ".json":
         raise RecipeError("OUTPUT_JSON must be an absolute path ending in .json")
     if out.exists() or out.is_symlink():
-        raise RecipeError(f"{out} already exists; compose writes only new files")
+        raise RecipeError(f"{out} already exists; choose a new output")
     if not out.parent.is_dir():
         raise RecipeError(f"no folder {out.parent}")
     if project.dir in out.parent.resolve().parents or out.parent.resolve() == project.dir:
         rel = out.parent.resolve().relative_to(project.dir)
         project.inside(*rel.parts, out.name)
-        if rel.parts[:1] in (("clips",), ("broll",), ("transcripts",)):
+        if rel.parts and rel.parts[0] in (*layout.SOURCES, "broll", "audio", "transcripts"):
             raise RecipeError(f"won't write into the project's {rel.parts[0]}/ folder")
     normalize(recipe)
     tmp = out.with_name(f".{out.name}.{os.getpid()}.tmp")
@@ -1379,7 +1656,7 @@ def write_new(project, out, recipe):
         try:
             os.link(tmp, out)  # fails if the name was taken meanwhile: never overwrites
         except FileExistsError:
-            raise RecipeError(f"{out} already exists; compose writes only new files")
+            raise RecipeError(f"{out} already exists; choose a new output")
     finally:
         tmp.unlink(missing_ok=True)
     return out.parent.resolve() / out.name
@@ -1388,7 +1665,13 @@ def write_new(project, out, recipe):
 def cmd_compose(a):
     project = Project(a.project)
     recipe = compose(project, read_request(a.request))
-    print(write_new(project, a.output, recipe))
+    with render_store.project_lock(project.dir):
+        if Path(a.output).parent.resolve() == project.dir / "versions":
+            project.mkdir("versions")
+        path = write_new(project, a.output, recipe)
+        if path.parent == project.dir / "versions":
+            history.record(project.dir, "Compose " + path.stem)
+    print(path)
 
 
 # ---------------------------------------------------------------- sample: one real frame, nothing saved
@@ -1408,7 +1691,7 @@ def sample_output(project, output, protected):
     if out in protected:
         raise RecipeError(f"won't write over {out.name}: the sample reads it")
     d = project.dir
-    for folder in ("clips", "broll", "transcripts", "versions"):
+    for folder in (*layout.SOURCES, "broll", "audio", "transcripts", "versions"):
         if (d / folder).resolve() in out.parents:
             raise RecipeError(f"won't write into the project's {folder}/ folder")
     return out
@@ -1419,7 +1702,8 @@ def cmd_sample(a):
     chain at full canvas size), with an optional caption-style line drawn by RAIL. Writes only --output."""
     project = Project(a.project)
     where = "sample"
-    layer = {"fit": "cover", "zoom": _value(where, "--zoom", a.zoom, TYPES["video"]["zoom"]),
+    fit = a.fit or ("contain" if a.canvas else "cover")
+    layer = {"fit": fit, "zoom": _value(where, "--zoom", a.zoom, TYPES["video"]["zoom"]),
              "fx": _value(where, "--fx", a.fx, TYPES["video"]["fx"]),
              "fy": _value(where, "--fy", a.fy, TYPES["video"]["fy"])}
     at = _value(where, "--at", a.at, (NUM, REQ, 0, INF))
@@ -1430,6 +1714,7 @@ def cmd_sample(a):
         raise RecipeError("--text is empty")
     src = project.resolve(a.clip, "--clip")
     info, kind = project.probe(src), media_kind(src)
+    check_color(info, a.clip)
     if kind == "audio" or not info["video"]:
         raise RecipeError(f"--clip {a.clip} has no picture")
     if kind == "video" and info["duration"] is not None and at >= info["duration"]:
@@ -1438,6 +1723,9 @@ def cmd_sample(a):
     if a.text:
         need_pillow()
     W, H, _ = PRESETS[a.preset]
+    if a.canvas:
+        W, H = canvas_size(CANVASES[a.canvas] or info["aspect"], 1080)
+    bw, bh = fit_size(info["aspect"], W, H) if fit == "contain" else (W, H)
     work = project.mkdir("work", "studio")
     sweep(work, project.mkdir("work", "studio", "cache"))
     part = out.with_name(f".{out.stem}.{os.getpid()}.part{out.suffix}")
@@ -1449,7 +1737,8 @@ def cmd_sample(a):
             source = tmpdir / "photo.png"
             run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", str(src), "-frames:v", "1", "-update", "1",
                  str(source)], f"reading {a.clip}")
-        chain = ",".join(filter(None, [geometry(layer, W, H),
+        chain = ",".join(filter(None, [geometry(layer, bw, bh),
+                                       f"pad={W}:{H}:(ow-iw)/2:(oh-ih)/2:black" if fit == "contain" else "",
                                        hlg_chain() if info["transfer"] == "arib-std-b67" else "", "format=rgb24"]))
         frame = tmpdir / "frame.png"
         seek = ["-ss", f"{at:.6f}"] if kind == "video" else []
@@ -1483,22 +1772,37 @@ def main(argv=None):
     sub = p.add_subparsers(dest="command", required=True)
     r = sub.add_parser("render", help="render a preview or a final")
     r.add_argument("project")
-    r.add_argument("version")
-    r.add_argument("--preview", action="store_true", help="quick 720x1280 preview to work/previews/VERSION.mp4")
-    r.add_argument("--preset", choices=sorted(PRESETS), default="instagram")
+    r.add_argument("version", help="version name or, with --export, a movie such as versions/opening.mp4")
+    r.add_argument("--preview", action="store_true", help="quick render in the recipe canvas to versions/VERSION.mp4")
+    r.add_argument("--finish", action="store_true", help="full-quality render to versions/VERSION.mp4, replacing its preview")
+    r.add_argument("--expect-revision", help="only render this reviewed revision from the preview receipt")
+    r.add_argument("--export", action="store_true", help="create a unique named final and preserve earlier exports")
+    r.add_argument("--no-clobber", action="store_true", help="refuse to replace an existing output")
+    r.add_argument("--preset", choices=["source", *sorted(PRESETS)],
+                   help="default source for explicit canvases, otherwise instagram")
     r.add_argument("--format", choices=["mp4", "mov"])
     r.add_argument("--output", help="absolute output file (default renders/VERSION.mp4)")
     i = sub.add_parser("init", help="make a new recipe from the project's clips (or its render, for older projects)")
     i.add_argument("project")
     i.add_argument("version")
     i.add_argument("--clip", action="append", help="project-relative video, repeatable, in play order")
+    i.add_argument("--canvas", choices=sorted(CANVASES), help="preserve full pictures on this canvas")
+    i.add_argument("--fit", choices=("contain", "cover"), help="fit the whole picture or deliberately crop")
     i.add_argument("--from", dest="source", metavar="VERSION", help="copy another version's recipe")
-    e = sub.add_parser("edit", help="trim the timeline or move a layer")
+    e = sub.add_parser("edit", help="trim, move a layer or correct a title or caption")
     e.add_argument("project")
     e.add_argument("version")
     e.add_argument("--trim", nargs=2, type=float, metavar=("START", "END"), help="seconds on the untrimmed timeline")
     e.add_argument("--untrim", action="store_true", help="remove the trim")
     e.add_argument("--move", nargs=3, metavar=("LAYER_ID", "X", "Y"), help="layer centre, 0..1 of the canvas")
+    e.add_argument("--layer", help="ID of a title or explicit captions layer")
+    e.add_argument("--cue", type=int, help="caption number in this layer, starting at 1")
+    e.add_argument("--text", help="replacement text, preserving all timing and styling")
+    e.add_argument("--expect-revision", help="only edit this reviewed revision from the preview receipt")
+    save = sub.add_parser("save", help="save a new recipe from JSON on stdin")
+    save.add_argument("project")
+    save.add_argument("version")
+    save.add_argument("--replace-hash", help="replace only the existing recipe with this SHA-256")
     c = sub.add_parser("check", help="validate a recipe and list its layers")
     c.add_argument("project")
     c.add_argument("version")
@@ -1514,29 +1818,40 @@ def main(argv=None):
     sm.add_argument("--y", type=float, default=CAPTION_Y, help="text centre, 0-1 down (default 4/7)")
     sm.add_argument("--color", default="#FFFFFF", help="text colour #RRGGBB (default white)")
     sm.add_argument("--size", type=float, default=0.058, help="font size / canvas width (default 0.058)")
+    sm.add_argument("--canvas", choices=sorted(CANVASES), help="sample the recipe canvas before social padding")
+    sm.add_argument("--fit", choices=["contain", "cover"])
     sm.add_argument("--preset", choices=sorted(PRESETS), default="instagram", help="canvas size (default 1440x2560)")
     k = sub.add_parser("compose", help="a new recipe that plays windows of versions back to back")
     k.add_argument("project")
     k.add_argument("request", help='absolute JSON file: {"segments": [{"version": "v1", "start": 0, "end": 2}, ...]}')
     k.add_argument("output", help="absolute path of the new recipe; must not exist")
     a = p.parse_args(argv)
-    if a.command == "edit" and not (a.trim or a.move or a.untrim):
-        e.error("give --trim START END, --untrim or --move LAYER_ID X Y")
-    if a.command == "init" and a.clip and a.source:
-        i.error("use --clip or --from, not both")
+    if a.command == "edit":
+        if (a.text is not None) != (a.layer is not None) or (a.cue is not None and a.text is None):
+            e.error("use --layer ID [--cue NUMBER] --text LINE together")
+        if not (a.trim or a.move or a.untrim or a.text is not None):
+            e.error("give --trim, --untrim, --move or --layer ID [--cue NUMBER] --text LINE")
+    if a.command == "init" and (a.clip or a.fit) and a.source:
+        i.error("--from cannot be combined with --clip or --fit")
     if threading.current_thread() is threading.main_thread():
         for sig in STOP_SIGNALS:
             signal.signal(sig, on_signal)
     try:
-        {"render": cmd_render, "init": cmd_init, "edit": cmd_edit, "check": cmd_check,
-         "compose": cmd_compose, "sample": cmd_sample}[a.command](a)
+        if a.command in ("init", "edit"):
+            folder = Project(a.project).dir
+            with render_store.project_lock(folder):
+                history.record(folder, "Before " + a.command)
+                (cmd_init if a.command == "init" else cmd_edit)(a)
+                history.record(folder, a.command.capitalize() + " " + a.version)
+        else:
+            {"render": cmd_render, "save": cmd_save, "check": cmd_check, "compose": cmd_compose, "sample": cmd_sample}[a.command](a)
     except Stopped as stop:
         print("studio: stopped; temporary files removed", file=sys.stderr)
         return 128 + int(stop.signum)
     except RecipeError as err:
         print(f"studio: error: {err}", file=sys.stderr)
         return 2
-    except RuntimeError as err:
+    except (RuntimeError, OSError, ValueError) as err:
         print(f"studio: {err}", file=sys.stderr)
         return 1
     return 0

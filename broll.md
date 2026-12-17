@@ -1,6 +1,6 @@
 # Finding B-roll and images
 
-Use this when the user says yes to "find B-roll yourself". Licenses were read on each site's own page on 2026-12-15; they change, so check the page again before relying on one.
+Optional sources for edits that need additional footage. Licenses were read on each site's own page on 2026-12-15; they change, so check the page again before relying on one.
 
 | Source | Good for | License in one line |
 |---|---|---|
@@ -24,6 +24,6 @@ Use this when the user says yes to "find B-roll yourself". Licenses were read on
 - Prefer vertical footage, or horizontal footage whose subject survives a 9:16 crop, at 1080p or higher (4K crops better). Check the frame rate matches the edit.
 - Check the license on the actual file's page, not the site's general claim. Watch for: credit required, non-commercial, share-alike, editorial only, identifiable people, logos.
 - Record each file with its URL, license and credit line: `python3 tools/project.py add NAME FILE --broll --about ... --source URL --license L --credit C`. Put required credits in the delivery note.
-- Ask before downloading. Show the user what you found (links or a contact sheet with `tools/look.py`) before building the edit around it.
+- Work within the permissions granted. Links or a contact sheet can help compare options.
 - Never rip from Instagram, TikTok or YouTube without the user's say.
 - Generated images or video only if the user approves the cost.

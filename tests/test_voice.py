@@ -1,4 +1,5 @@
 """voice.py on a synthetic take: tone "syllables" over steady pink noise."""
+import os
 import re
 import shutil
 import subprocess as sp
@@ -57,6 +58,28 @@ class VoiceTest(unittest.TestCase):
         r = self.run_tool(silent, self.tmp / "y.wav")
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("no usable audio", r.stderr)
+
+    def test_reuse_tracks_content_and_preserves_edited_audio(self):
+        source, output = self.tmp / "changing.mov", self.tmp / "changing.wav"
+        shutil.copyfile(self.take, source)
+        self.assertEqual(self.run_tool(source, output, "--reuse").returncode, 0)
+        self.assertIn("Reused", self.run_tool(source, output, "--reuse").stdout)
+        before = source.stat()
+        # A same-size source revision with the original date must not be treated as cached.
+        payload = source.read_bytes()
+        self.assertIn(b"Lavf", payload)
+        source.write_bytes(payload.replace(b"Lavf", b"lavf", 1))
+        os.utime(source, ns=(before.st_atime_ns, before.st_mtime_ns))
+        self.assertNotEqual(self.run_tool(source, output, "--check").returncode, 0)
+        refreshed = self.run_tool(source, output, "--reuse")
+        self.assertEqual(refreshed.returncode, 0, refreshed.stderr)
+        self.assertNotIn("Reused", refreshed.stdout)
+        self.assertEqual(self.run_tool(source, output, "--check").returncode, 0)
+        edited = b"creator override"
+        output.write_bytes(edited)
+        self.assertNotEqual(self.run_tool(source, output, "--reuse").returncode, 0)
+        self.assertEqual(output.read_bytes(), edited)
+        self.assertNotEqual(self.run_tool(source, source).returncode, 0)
 
 
 if __name__ == "__main__":

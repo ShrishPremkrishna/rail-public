@@ -4,7 +4,7 @@
   python3 tools/cut.py map KEEP.json [KEEP2.json ...] [--at CLIP@T ...] [--cut T ...]
 
 plan  writes KEEP.json, the ranges of CLIP to keep, in source seconds snapped to its frames:
-        [{"clip": "clips/A.MOV", "in": 1.0333, "out": 4.2, "text": "what is said in it"}, ...]
+        [{"clip": "inputs/A.MOV", "in": 1.0333, "out": 4.2, "text": "what is said in it"}, ...]
       Speech comes from the audio level of the cleaned voice (--voice, from tools/voice.py) or CLIP's
       own audio, never from word times: the recognizer marks word ends about 0.1 s early. A 10 ms frame
       is speech when it is --threshold dB over the noise floor (the quietest 10%); sounds shorter than
@@ -119,6 +119,15 @@ def filler_cuts(words, e, thr, dip):
 def plan(a):
     if not a.clip.is_file():
         die(f"{a.clip} is not a file")
+    if a.voice:
+        if __package__:
+            from .provenance import validate_voice
+        else:
+            from provenance import validate_voice
+        try:
+            validate_voice(a.clip, a.voice)
+        except (OSError, ValueError) as error:
+            die(str(error))
     e = envelope(load_audio(a.voice or a.clip))
     if len(e) < 10:
         die("audio is shorter than 0.1 s")

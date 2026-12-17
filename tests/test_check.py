@@ -52,12 +52,22 @@ class CheckTest(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp(prefix="rail-test-check-"))
         self.addCleanup(shutil.rmtree, self.tmp, True)
 
+    def test_intentional_silence_still_checks_the_actual_audio(self):
+        final = self.tmp / "wide.mp4"
+        for audio, expected in [("anullsrc=r=48000:cl=stereo", 0), (TONE, 1)]:
+            export(final, audio, size="1920x1080")
+            r, rep = run(final, self.tmp / str(expected), "--platform", "source", "--audio-intent", "silent")
+            self.assertEqual(r.returncode, expected, r.stdout + r.stderr)
+            self.assertEqual(rep["ok"], not expected)
+            self.assertTrue(lines(rep, "levels", "FAIL" if expected else "PASS"))
+
     def test_good_export_passes_and_draws_sheet(self):
         final = self.tmp / "good.mp4"
         export(final, TONE)
         r, rep = run(final, self.tmp / "chk", "--no-words")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertTrue(rep["ok"])
+        self.assertEqual(rep["output"], {"size": final.stat().st_size, "mtime": final.stat().st_mtime_ns})
         self.assertEqual(lines(rep, "file", "PASS")[0][:9], "1440x2560")
         self.assertEqual(len(lines(rep, "levels", "PASS")), 1, rep["lines"])
         from PIL import Image

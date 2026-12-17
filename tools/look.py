@@ -1,6 +1,7 @@
 """A contact sheet of time-labelled frames from a video (or a photo), upright and tone-mapped from iPhone HDR.
   python3 tools/look.py cut.mp4 sheet.jpg                  12 frames spread over the video
   python3 tools/look.py cut.mp4 sheet.jpg --every 2        one frame every 2 s
+  python3 tools/look.py cut.mp4 sheet.jpg --start 10 --duration 3   sample just seconds 10–13
   python3 tools/look.py cut.mp4 sheet.jpg --at 1.5 3.25    exact moments (seconds on the video's clock)"""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -87,24 +88,34 @@ def main():
     g.add_argument("--at", nargs="+", type=float, metavar="T", help="exact times in seconds")
     g.add_argument("--every", type=float, metavar="S", help="one frame every S seconds")
     g.add_argument("--count", type=int, default=12, help="frames spread evenly over the video (default 12)")
+    p.add_argument("--start", type=float, default=0, help="sample from this second")
+    p.add_argument("--duration", type=float, help="sample up to this many seconds")
     p.add_argument("--cols", type=int, help="columns (default: whatever makes the sheet squarest)")
     a = p.parse_args()
-    if a.every is not None and a.every <= 0:
+    if a.at and (a.start or a.duration is not None):
+        p.error("Choose exact times or a start and duration")
+    if not (0 <= a.start < math.inf and (a.duration is None or 0 < a.duration < math.inf)):
+        p.error("Choose a nonnegative start and positive duration")
+    if a.every is not None and not 0 < a.every < math.inf:
         p.error("--every takes seconds above 0")
     if MISSING:
         sys.exit("look.py needs Pillow: run python3 tools/setup.py env")
     if not shutil.which("ffmpeg"):
         sys.exit("look.py needs ffmpeg on PATH (brew install ffmpeg)")
     dur, _ = probe(a.video)
+    if a.start and a.start >= dur:
+        p.error("Start is outside the video")
+    span = min(dur - a.start, a.duration or dur)
     if a.at:
         times = a.at
     elif a.every is not None:
-        times = [i * a.every for i in range(max(1, math.ceil(dur / a.every)))]
+        times = [a.start + i * a.every for i in range(max(1, math.ceil(span / a.every)))]
     else:
         n = max(1, a.count)
-        times = [dur * (i + 0.5) / n for i in range(n)] if dur > 0.1 else [0.0]  # a photo: one frame
+        times = [a.start + span * (i + 0.5) / n for i in range(n)] if span > 0.1 else [a.start]  # a photo: one frame
     size, dur, hdr = sheet(a.video, a.out, times, a.cols)
     print(f"wrote {a.out} ({size[0]}x{size[1]}): {len(times)} frames of {dur:.2f}s"
+          + (f", sampled {a.start:.3f}s–{a.start + span:.3f}s" if a.start or a.duration else "")
           + (", tone-mapped from HDR" if hdr else ""))
 
 

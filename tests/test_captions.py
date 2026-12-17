@@ -54,6 +54,17 @@ class Grouping(unittest.TestCase):
 
 
 class Overlay(unittest.TestCase):
+    def test_manual_caption_breaks_and_automatic_wrapping(self):
+        font = captions.load_font(None, 28)
+
+        def height(text):
+            _, top, _, bottom = captions.render(text, 360, 640, font).getbbox()
+            return bottom - top
+
+        single = height("the rain")
+        self.assertGreater(height("the\nrain"), single + 20)
+        self.assertGreater(height("the rain from your roof and the garden"), single + 20)
+
     def test_frame_exact_with_hide(self):
         with tempfile.TemporaryDirectory() as d:
             d = Path(d)

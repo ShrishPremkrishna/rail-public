@@ -1,8 +1,8 @@
 # Export
 
-The default is the highest quality for Instagram Reels. One master also works for TikTok and Shorts. Sources were read 2026-12-14/15; platforms change these pages, so re-read one before quoting it to the user.
+Use these examples for social exports. Choose the source preset on an explicit canvas for original framing. Check current platform requirements before quoting them.
 
-| | Instagram Reels (default) | TikTok | YouTube Shorts |
+| | Instagram Reels | TikTok | YouTube Shorts |
 |---|---|---|---|
 | Canvas | **1440×2560** | same master, or 1080×1920 | same master, or 1080×1920; 2160×3840 only if the footage holds 4K |
 | Frame rate | footage's real rate, 30–60 | footage's real rate, 23–60 | footage's real rate, up to 60 |
@@ -23,16 +23,18 @@ Why 1440×2560: "Edits and Instagram are optimized for 2k60fps video" ([Instagra
 
 **Loudness.** No platform publishes a target for organic posts; YouTube turns audio above about −14 LUFS down. Mix to −14 LUFS integrated with a static gain change (not a dynamic leveler), and keep true peak at or below −1 dBTP: limit to −1.5 dB before the AAC encode, which overshoots slightly. `tools/check.py` measures both.
 
-## Encode (Instagram default)
+## Encode (Instagram example)
 
 Set `-r` to the footage's real rate and `-g` to half of it. Input is the finished 9:16 edit (or the filter graph that builds it).
 
 ```bash
 ffmpeg -i edit.mov \
   -vf "scale=1440:2560:flags=lanczos:out_color_matrix=bt709:out_range=tv,format=yuv420p,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv" \
-  -fps_mode cfr -r 60 -c:v libx264 -preset slow -crf 17 -profile:v high -bf 2 -g 30 -flags +cgop \
+  -fps_mode cfr -r 60 -c:v libx264 -preset medium -crf 17 -profile:v high -bf 2 -g 30 -flags +cgop \
   -c:a aac -b:a 256k -ar 48000 -ac 2 -map_metadata -1 -movflags +faststart final.mp4
 ```
+
+`slow` takes about 65% longer than `medium` and measured no better at this CRF. For drafts, end the filter with `scale=540:-2` and use `-preset veryfast -crf 26`.
 
 Keep `setparams`: without it FFmpeg 9.1 left transfer and primaries untagged. Then run `python3 tools/check.py final.mp4 -o DIR`.
 

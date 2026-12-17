@@ -1,6 +1,6 @@
 # Background music
 
-The public repository contains the catalog only. Use a licensed local copy at the listed path or supply your own music. Pick what fits the tone, start it under the hook, and duck it under speech (see `recipes.md`). Put the track's credit line in the delivery note.
+The public repository contains the catalog only. Use a licensed local copy at the listed path or supply your own music. If music fits the brief, consider ducking it under speech (see `recipes.md`). Put the track's credit line in the delivery note.
 
 Search `index.json` with `jq` (`mood`, `energy` low/medium/high, `bpm`, `duration` in seconds, `suits`):
 

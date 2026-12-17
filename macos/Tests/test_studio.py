@@ -2,7 +2,6 @@
 
 Run: python3 -m unittest Tests/test_studio.py  (needs ffmpeg and ffprobe; caption and text tests also need
 Pillow, found through RAIL's .venv when RAIL_VENV or the repository .venv exists)."""
-import importlib.util
 import json
 import os
 import re
@@ -22,9 +21,8 @@ except ImportError:
 
 HERE = Path(__file__).resolve().parent
 STUDIO = HERE.parent.parent / "tools" / "studio.py"
-spec = importlib.util.spec_from_file_location("studio", STUDIO)
-studio = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(studio)
+sys.path.insert(0, str(STUDIO.parent))
+import studio
 
 
 def find_venv():
@@ -128,7 +126,7 @@ class StudioTest(unittest.TestCase):
 
     # ---------------------------------------------------------------- init and edit
 
-    def test_init_lists_clips_in_manifest_order_with_voice_and_captions(self):
+    def test_init_respects_manifest_order_without_inferred_voice_or_captions(self):
         (self.proj / "project.json").write_text(json.dumps({"clips": [{"file": "clips/B.mp4"}, {"file": "clips/A.mov"}]}))
         (self.proj / "work" / "A-voice.wav").write_bytes(b"")
         (self.proj / "transcripts" / "A.json").write_text('{"segments": []}')
@@ -139,9 +137,9 @@ class StudioTest(unittest.TestCase):
         self.assertEqual([l["src"] for l in layers[:2]], ["clips/B.mp4", "clips/A.mov"])
         self.assertAlmostEqual(layers[0]["end"], 2.0, places=2)
         self.assertAlmostEqual(layers[1]["start"], layers[0]["end"])
-        self.assertEqual(layers[1]["voice"], "work/A-voice.wav")
-        self.assertNotIn("voice", layers[0])
-        self.assertEqual(layers[2]["type"], "captions")
+        self.assertEqual(len(layers), 2)
+        self.assertFalse(any("voice" in layer for layer in layers))
+        self.assertEqual(json.loads(path.read_text())["canvas"], "source")
         for l in layers:  # what the app's RailLayer decodes
             self.assertTrue({"id", "type", "start", "end", "x", "y"} <= set(l))
         again = self.studio("init", self.proj, "v1", ok=False)
@@ -149,6 +147,7 @@ class StudioTest(unittest.TestCase):
         self.assertIn("already has a recipe", again.stderr)
 
     def test_init_uses_latest_render_or_sample_for_a_project_without_recipes(self):
+        (self.proj / "clips").rename(self.proj / "disconnected")
         (self.proj / "samples").mkdir()
         shutil.copy(self.media / "A.mov", self.proj / "samples" / "sample.mp4")
         layers = json.loads(Path(self.studio("init", self.proj, "s1").stdout.split()[-1]).read_text())["layers"]
@@ -158,11 +157,48 @@ class StudioTest(unittest.TestCase):
         shutil.copy(self.media / "B.mp4", self.proj / "renders" / "demo-v2.mp4")
         layers = json.loads(Path(self.studio("init", self.proj, "v1").stdout.split()[-1]).read_text())["layers"]
         self.assertEqual([l["src"] for l in layers], ["renders/demo-v2.mp4"])
+        (self.proj / "disconnected").rename(self.proj / "clips")
         # once the project has recipes, new ones start from its clips
         layers = json.loads(Path(self.studio("init", self.proj, "v2").stdout.split()[-1]).read_text())["layers"]
         self.assertEqual([l["src"] for l in layers], ["clips/A.mov", "clips/B.mp4"])
         copy = json.loads(Path(self.studio("init", self.proj, "v3", "--from", "v1").stdout.split()[-1]).read_text())
         self.assertEqual(copy["layers"][0]["src"], "renders/demo-v2.mp4")
+
+    def test_imports_then_folder_additions_and_explicit_order(self):
+        (self.proj / "project.json").write_text(json.dumps({"clips": [{"file": "clips/B.mp4"}]}))
+        (self.proj / "inputs").mkdir()
+        shutil.copy(self.media / "A.mov", self.proj / "inputs" / "A.mov")
+        (self.proj / "versions").mkdir()
+        shutil.copy(self.media / "B.mp4", self.proj / "versions" / "flat.mp4")
+        path = self.studio("init", self.proj, "v1").stdout.strip()
+        self.assertEqual([l["src"] for l in json.loads(Path(path).read_bytes())["layers"]],
+                         ["clips/B.mp4", "clips/A.mov", "inputs/A.mov"])
+        path = self.studio("init", self.proj, "v2", "--clip", "inputs/A.mov", "--clip", "clips/B.mp4",
+                           "--canvas", "portrait", "--fit", "cover").stdout.strip()
+        recipe = json.loads(Path(path).read_bytes())
+        self.assertEqual(recipe["canvas"], "portrait")
+        self.assertEqual([l["src"] for l in recipe["layers"]], ["inputs/A.mov", "clips/B.mp4"])
+        self.assertTrue(all(l["fit"] == "cover" for l in recipe["layers"]))
+        _, out = self.compose({"segments": [{"clip": "versions/flat.mp4"}, {"clip": "inputs/A.mov"}]})
+        self.assertFalse(json.loads(out.read_bytes())["layers"][0]["captions"])
+
+    def test_text_correction_keeps_timing_and_checks_revision(self):
+        cue = {"start": 0, "end": 1, "text": "Same"}
+        path = self.recipe("v1", [
+            self.v("shot", "clips/A.mov", 0, 3),
+            dict(type="text", id="intro", x=0.5, y=0.1, start=0, end=1, text="Title"),
+            dict(type="captions", id="sub", x=0.5, y=0.6, start=0, end=3,
+                 cues=[cue, dict(cue, start=1, end=3)])], trim=[0.5, 2.5])
+        wanted = json.loads(path.read_text())
+        self.studio("edit", self.proj, "v1", "--layer", "sub", "--cue", "2", "--text=Corrected")
+        wanted["layers"][2]["cues"][1]["text"] = "Corrected"
+        self.assertEqual(json.loads(path.read_text()), wanted)
+        self.studio("edit", self.proj, "v1", "--layer", "intro", "--text=- New")
+        wanted["layers"][1]["text"] = "- New"
+        self.assertEqual(json.loads(path.read_text()), wanted)
+        for extra in [[], ["--cue", "0"], ["--cue", "3"], ["--cue", "2", "--expect-revision", "old"]]:
+            self.studio("edit", self.proj, "v1", "--layer", "sub", "--text=Bad", *extra, ok=False)
+            self.assertEqual(json.loads(path.read_text()), wanted)
 
     def test_edit_makes_a_missing_recipe_then_trims_and_moves(self):
         path = Path(self.studio("edit", self.proj, "v1", "--trim", "0.5", "4").stdout.split()[-1])
@@ -219,17 +255,17 @@ class StudioTest(unittest.TestCase):
                            self.v("a", "clips/A.mov", 2, 4, **{"in": 1}),
                            self.v("a2", "clips/A.mov", 4, 5)], trim=[0.5, 4.5])
         out = Path(self.studio("render", self.proj, "v1", "--preview").stdout.strip().splitlines()[-1])
-        self.assertEqual(out, (self.proj / "work" / "previews" / "v1.mp4").resolve())
+        self.assertEqual(out, (self.proj / "versions" / "v1.mp4").resolve())
         streams, dur = probe(out)
         self.assertAlmostEqual(dur, 4.0, delta=0.05)
         self.assertEqual((streams["video"]["width"], streams["video"]["height"]), (720, 1280))
         self.assertEqual(streams["video"]["r_frame_rate"], "30/1")  # previews cap at 30
         self.assertEqual((streams["audio"]["sample_rate"], streams["audio"]["channels"]), ("48000", 2))
-        # B is upright: its halves are now top and bottom, not left and right.
-        top, bottom, left, right = (pixel(out, 0.5, 0.5, 0.1), pixel(out, 0.5, 0.5, 0.9),
-                                    pixel(out, 0.5, 0.1, 0.5), pixel(out, 0.5, 0.9, 0.5))
-        self.assertTrue((red(top) and blue(bottom)) or (blue(top) and red(bottom)), (top, bottom))
-        self.assertEqual(left, right)
+        # Check rotation across both halves, away from the compressed red/blue seam.
+        top = [pixel(out, 0.5, x, 0.1) for x in (0.1, 0.5, 0.9)]
+        bottom = [pixel(out, 0.5, x, 0.9) for x in (0.1, 0.5, 0.9)]
+        self.assertTrue((all(map(red, top)) and all(map(blue, bottom)))
+                        or (all(map(blue, top)) and all(map(red, bottom))), (top, bottom))
         self.assertTrue(red(pixel(out, 2.0, 0.5, 0.5)))
         self.assertLess(loudness(out, 0.1, 1.2), -60)        # B has no sound
         self.assertGreater(loudness(out, 1.7, 2.0), -30)     # A's tone
@@ -267,12 +303,277 @@ class StudioTest(unittest.TestCase):
             self.assertAlmostEqual(probe(stems / stem)[1], 3.0, delta=0.05)
         self.assertEqual([p.name for p in (self.proj / "work" / "studio").iterdir() if p.name.startswith("tmp")], [])
 
+    def test_project_exports_preserve_each_mix_and_link_to_the_preview(self):
+        manifest = self.proj / "project.json"
+        manifest.write_text(json.dumps({"displayName": "Café", "renders": []}))
+        self.recipe("v1", [self.v("a", "clips/A.mov", 0, 1)])
+        preview = Path(self.studio("render", self.proj, "v1", "--preview").stdout.strip())
+        receipt = json.loads((self.proj / "work/previews" / (preview.name + ".json")).read_bytes())["receipt"]
+        first = self.proj / "renders" / "first cut.mp4"
+        args = ["render", self.proj, "v1", "--preset", "youtube", "--expect-revision", receipt["revision"]]
+        self.assertNotIn("Instagram", self.studio(*args, "--output", first).stderr)
+        before = manifest.read_bytes()
+        self.assertNotEqual(self.studio(*args, "--output", first, "--no-clobber", ok=False).returncode, 0)
+        self.assertEqual(manifest.read_bytes(), before)
+        self.studio("edit", self.proj, "v1", "--trim", 0, 0.5)
+        self.assertIn("changed", self.studio(*args, ok=False).stderr)
+        self.studio("render", self.proj, "v1", "--preset", "tiktok", "--format", "mov")
+        data = json.loads(manifest.read_bytes())
+        self.assertEqual(data["displayName"], "Café")
+        one, two = data["renders"]
+        self.assertEqual(one["receipt"]["revision"], receipt["revision"])
+        self.assertNotEqual(one["receipt"]["revision"], two["receipt"]["revision"])
+        for row, duration in [(one, 1), (two, .5)]:
+            self.assertEqual(row["audio_intent"], "voice")
+            self.assertEqual(row["version"], "v1")
+            for track in ["voice-stem.wav", "bed-stem.wav"]:
+                self.assertAlmostEqual(probe(self.proj / row["stems"] / track)[1], duration, delta=.05)
+
+    def test_named_exports_do_not_replace_an_earlier_file(self):
+        (self.proj / "project.json").write_text("{}")
+        self.recipe("v1", [self.v("a", "clips/A.mov", 0, 1)])
+        folder = self.proj / "renders"
+        folder.mkdir(exist_ok=True)
+        old = folder / f"{self.proj.name}-v1-youtube.mov"
+        old.write_bytes(b"previous")
+        path = Path(self.studio("render", self.proj, "v1", "--export", "--format", "mov",
+                                "--preset", "youtube").stdout.strip())
+        self.assertEqual(path.name, old.stem + "-2.mov")
+        self.assertTrue(path.is_file())
+        self.assertEqual(old.read_bytes(), b"previous")
+
+    def test_cli_export_movie_preserves_source_and_records_each_delivery(self):
+        source = self.proj / "versions" / "A.mp4"
+        source.parent.mkdir()
+        # An untagged SDR input must be converted to the output matrix, not just relabeled.
+        ff("-f", "lavfi", "-i", "color=c=0x2c8956:s=320x180:r=30:d=1", "-c:v", "libx264", source)
+        original = pixel(source, 0.25, 0.5, 0.5)
+        before = source.stat()
+        stamp = f"file-{before.st_size}-{before.st_mtime_ns}"
+        missing = self.studio("render", self.proj, "A", "--export", ok=False)
+        self.assertNotEqual(missing.returncode, 0)
+        self.assertIn("versions/A.mp4", missing.stderr)
+        command = [sys.executable, str(STUDIO.with_name("rail.py")), "export", "demo", "versions/A.mp4"]
+        for preset, fmt, size in [("tiktok", "mp4", (1080, 1920)), ("shorts", "mov", (1080, 1920))]:
+            process = sp.run([*command, "--preset", preset, "--format", fmt, "--expect-revision", stamp],
+                             capture_output=True, text=True, cwd=self.root,
+                             env={**os.environ, "RAIL_PROJECTS": str(self.proj.parent)})
+            self.assertEqual(process.returncode, 0, process.stderr)
+            output = Path(process.stdout.strip())
+            self.assertEqual(output.suffix, "." + fmt)
+            video = probe(output)[0]["video"]
+            self.assertEqual((video["width"], video["height"]), size)
+            result = pixel(output, 0.25, 0.5, 0.5)
+            for actual, expected in zip(result, original):
+                self.assertAlmostEqual(actual, expected, delta=5)
+        self.assertEqual(list(source.parent.iterdir()), [source])
+        rows = json.loads((self.proj / "project.json").read_text())["renders"]
+        self.assertEqual([row["version"] for row in rows], ["versions/A.mp4"] * 2)
+        self.assertEqual(len({row["stems"] for row in rows}), 2)
+        os.utime(source, ns=(before.st_atime_ns, before.st_mtime_ns + 1000000000))
+        stale = self.studio("render", self.proj, "versions/A.mp4", "--export", "--expect-revision", stamp, ok=False)
+        self.assertNotEqual(stale.returncode, 0)
+        self.assertIn("changed", stale.stderr)
+
+    def test_original_export_of_a_finished_movie_is_an_exact_copy(self):
+        source = self.proj / "versions" / "My cut.mp4"
+        source.parent.mkdir()
+        ff("-f", "lavfi", "-i", "color=blue:s=320x180:r=30:d=1", "-c:v", "libx264", source)
+        run = lambda: Path(self.studio("render", self.proj, "versions/My cut.mp4", "--export", "--preset",
+                                       "source").stdout.strip())
+        first, second = run(), run()
+        self.assertEqual(first.read_bytes(), source.read_bytes())
+        self.assertEqual([first.name, second.name], [f"{self.proj.name}-My-cut-source{n}.mp4" for n in ("", "-2")])
+        film = source.with_name("Film.mov")
+        film.write_bytes(source.read_bytes())
+        copy = self.studio("render", self.proj, "versions/Film.mov", "--export", "--preset", "source")
+        self.assertEqual(Path(copy.stdout.strip()).read_bytes(), film.read_bytes())
+        self.assertEqual(Path(copy.stdout.strip()).suffix, ".mov")
+        named = source.rename(source.with_name(f"{self.proj.name}-reel.mp4"))
+        third = self.studio("render", self.proj, f"versions/{named.name}", "--export", "--preset", "source")
+        self.assertEqual(Path(third.stdout.strip()).name, f"{self.proj.name}-reel-source.mp4")
+        (self.proj / "project.json").write_text('{"displayName": "Hike reel"}')
+        names = []
+        for name in ("hike-reel-v2.mp4", "opening.mp4"):
+            named = named.rename(named.with_name(name))
+            names.append(Path(self.studio("render", self.proj, f"versions/{name}", "--export", "--preset",
+                                          "source").stdout.strip()).name)
+        self.assertEqual(names, ["hike-reel-v2-source.mp4", "Hike-reel-opening-source.mp4"])
+
+    def test_exporting_a_watched_preview_renders_its_recipe_at_full_quality(self):
+        (self.proj / "project.json").write_text("{}")
+        self.recipe("v1", [self.v("a", "clips/A.mov", 0, 1)])
+        preview = Path(self.studio("render", self.proj, "v1", "--preview").stdout.strip())
+        self.assertEqual(probe(preview)[0]["video"]["width"], 720)
+        out = Path(self.studio("render", self.proj, "versions/v1.mp4", "--export", "--preset", "tiktok").stdout.strip())
+        self.assertEqual(probe(out)[0]["video"]["width"], 1080)
+        self.assertEqual(json.loads((self.proj / "project.json").read_text())["renders"][0]["version"], "v1")
+        # After the recipe moves on, the export is still the cut that was watched.
+        self.studio("edit", self.proj, "v1", "--trim", 0, .5)
+        result = self.studio("render", self.proj, "versions/v1.mp4", "--export", "--preset", "tiktok")
+        self.assertIn("as it is", result.stderr)
+        self.assertAlmostEqual(probe(Path(result.stdout.strip()))[1], 1, delta=.05)
+
+    def test_a_finished_cut_replaces_its_preview_and_exports_as_it_is(self):
+        self.recipe("v1", [self.v("a", "clips/A.mov", 0, 1)])
+        preview = Path(self.studio("render", self.proj, "v1", "--preview").stdout.strip())
+        cut = Path(self.studio("render", self.proj, "v1", "--finish", "--preset", "tiktok").stdout.strip())
+        self.assertEqual(cut, preview)
+        self.assertEqual(probe(cut)[0]["video"]["width"], 1080)
+        export = lambda preset: Path(self.studio("render", self.proj, "versions/v1.mp4", "--export",
+                                                 "--preset", preset).stdout.strip())
+        self.assertEqual(export("tiktok").read_bytes(), cut.read_bytes())
+        self.assertEqual(export("source").read_bytes(), cut.read_bytes())
+        self.assertEqual(probe(export("instagram"))[0]["video"]["width"], 1440)
+        # Its sound stems are on record for checking, and a later preview may replace it.
+        record = json.loads((self.proj / "work/previews/v1.mp4.json").read_text())
+        self.assertTrue((self.proj / record["stems"] / "voice-stem.wav").is_file())
+        self.studio("render", self.proj, "v1", "--preview")
+        self.assertEqual(probe(cut)[0]["video"]["width"], 720)
+        cut.write_bytes(b"made by hand")
+        self.assertIn("different cut", self.studio("render", self.proj, "v1", "--finish", ok=False).stderr)
+
+    def test_preview_never_replaces_a_cut_made_another_way(self):
+        self.recipe("v1", [self.v("a", "clips/A.mov", 0, 1)])
+        cut = self.proj / "versions" / "v1.mp4"
+        cut.write_bytes(b"made by hand")
+        self.assertIn("different cut", self.studio("render", self.proj, "v1", "--preview", ok=False).stderr)
+        self.assertEqual(cut.read_bytes(), b"made by hand")
+        # The same holds when the other cut arrives while the preview is rendering.
+        cut.unlink()
+        render = studio.Render(studio.Project(str(self.proj)), "v1", True, "instagram", None, None)
+        cut.write_bytes(b"made by hand")
+        with self.assertRaisesRegex(Exception, "different cut"):
+            render.execute()
+        self.assertEqual(cut.read_bytes(), b"made by hand")
+
+    def test_late_preview_does_not_overwrite_a_newer_cut(self):
+        self.recipe("v1", [self.v("a", "clips/A.mov", 0, 1)])
+        delayed = studio.Render(studio.Project(str(self.proj)), "v1", True, "instagram", None, None)
+        self.studio("edit", self.proj, "v1", "--trim", 0, .5)
+        preview = Path(self.studio("render", self.proj, "v1", "--preview").stdout.strip())
+        sidecar = self.proj / "work/previews/v1.mp4.json"
+        published = preview.read_bytes(), sidecar.read_bytes()
+        with self.assertRaisesRegex(studio.RecipeError, "changed during rendering"):
+            delayed.execute()
+        self.assertEqual((preview.read_bytes(), sidecar.read_bytes()), published)
+        self.assertEqual(self.leftovers(), [])
+
     def test_silent_project_still_gets_a_sound_track(self):
         self.recipe("v1", [self.v("b", "clips/B.mp4", 0, 2)])
         out = Path(self.studio("render", self.proj, "v1", "--preset", "youtube").stdout.split()[-1])
         streams, _ = probe(out)
         self.assertIn("audio", streams)
         self.assertEqual(streams["video"]["r_frame_rate"], "60/1")  # B's real rate
+
+    def test_silent_source_canvas_and_contained_social_export(self):
+        # Narrow edge stripes vanish if the landscape is cropped into a portrait frame.
+        source = self.proj / "clips" / "wide.mp4"
+        ff("-f", "lavfi", "-i", "color=white:s=320x180:r=30:d=1,drawbox=0:0:32:180:red:t=fill,"
+           "drawbox=288:0:32:180:blue:t=fill", "-c:v", "libx264", source)
+        (self.proj / "project.json").write_text("{}")
+        recipe = Path(self.studio("init", self.proj, "wide", "--clip", "clips/wide.mp4",
+                                  "--canvas", "source").stdout.strip())
+        self.assertEqual(json.loads(recipe.read_bytes())["canvas"], "source")
+        self.assertIn("1920x1080", self.studio("check", self.proj, "wide").stdout)
+        for args, size in [(["--preview"], (1280, 720)), (["--export"], (1920, 1080)),
+                           (["--export", "--preset", "tiktok", "--format", "mov"], (1080, 1920))]:
+            with self.subTest(args=args):
+                out = Path(self.studio("render", self.proj, "wide", *args).stdout.strip())
+                streams, dur = probe(out)
+                self.assertAlmostEqual(dur, 1, delta=.04)
+                self.assertEqual((streams["video"]["width"], streams["video"]["height"]), size)
+                self.assertTrue(red(pixel(out, .4, .04, .5)))
+                self.assertTrue(blue(pixel(out, .4, .96, .5)))
+                self.assertLess(loudness(out), -60)
+                top = pixel(out, .4, .5, .1)
+                if size == (1080, 1920):
+                    self.assertLess(max(top), 10)
+                else:
+                    self.assertGreater(min(top), 230)
+        records = json.loads((self.proj / "project.json").read_bytes())["renders"]
+        self.assertEqual([r["preset"] for r in records], ["source", "tiktok"])
+        self.assertEqual([r["audio_intent"] for r in records], ["silent", "silent"])
+        self.assertEqual(records[0]["receipt"]["revision"], records[1]["receipt"]["revision"])
+
+    def test_music_only_intent_tracks_trim_and_mute(self):
+        (self.proj / "project.json").write_text("{}")
+        self.recipe("music", [self.v("intro", "clips/A.mov", 0, .5),
+                              self.v("quiet", "clips/A.mov", .5, 1.5, mute=True),
+                              {"type": "music", "id": "bed", "src": "music/song.mp3", "start": .5,
+                               "end": 1.5, "x": .5, "y": .5}], canvas="landscape", trim=[.5, 1.5])
+        path = Path(self.studio("render", self.proj, "music", "--export").stdout.strip())
+        self.assertGreater(loudness(path), -30)
+        record = json.loads((self.proj / "project.json").read_bytes())["renders"][0]
+        self.assertEqual(record["audio_intent"], "music")
+
+    def test_corrupt_clip_names_input_and_preserves_prior_preview(self):
+        self.recipe("cut", [self.v("take", "clips/A.mov", 0, .3)], canvas="source")
+        preview = Path(self.studio("render", self.proj, "cut", "--preview").stdout.strip())
+        original = preview.read_bytes()
+        (self.proj / "clips" / "A.mov").write_bytes(b"damaged")
+        r = self.studio("render", self.proj, "cut", "--preview", ok=False)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("A.mov", r.stderr)
+        self.assertEqual(preview.read_bytes(), original)
+
+    def test_square_mixed_rotation_and_composition(self):
+        shutil.copy(self.media / "b-flat.mp4", self.proj / "clips" / "flat.mp4")
+        self.recipe("sq", [self.v("flat", "clips/flat.mp4", 0, .5),
+                           self.v("upright", "clips/B.mp4", .5, 1)], canvas="square", fps=30)
+        _, new = self.compose({"segments": [{"version": "sq"}]})
+        self.assertEqual(json.loads(new.read_bytes())["canvas"], "square")
+        for args, side in [(["--preview"], 720), (["--preset", "source"], 1080)]:
+            out = Path(self.studio("render", self.proj, "new", *args).stdout.strip())
+            v = probe(out)[0]["video"]
+            self.assertEqual((v["width"], v["height"]), (side, side))
+            self.assertTrue(red(pixel(out, .25, .1, .5)))
+            self.assertTrue(blue(pixel(out, .25, .9, .5)))
+            self.assertLess(max(pixel(out, .25, .5, .05)), 10)
+            self.assertLess(max(pixel(out, .75, .05, .5)), 10)
+            top, bottom = [pixel(out, .75, .5, y) for y in (.1, .9)]
+            self.assertTrue((red(top) and blue(bottom)) or (blue(top) and red(bottom)))
+        sample = self.proj / "work" / "portrait.png"
+        self.sample("--clip", "clips/B.mp4", "--output", sample, "--canvas", "source")
+        v = probe(sample)[0]["video"]
+        self.assertEqual((v["width"], v["height"]), (1080, 1920))
+
+    def test_variable_rate_display_aspect_and_sync(self):
+        # A 4:3 display stored in 16:9 pixels. Keep timestamps while dropping every other
+        # frame before the simultaneous blue flash and tone at 0.5s.
+        path = self.proj / "clips" / "vfr.mp4"
+        ff("-f", "lavfi", "-i", "color=red:s=320x180:r=60:d=1",
+           "-f", "lavfi", "-i", "sine=f=440:d=0.5:r=48000",
+           "-vf", "drawbox=0:0:320:180:blue:t=fill:enable='gte(t,0.5)',setsar=3/4,"
+           "select='gte(t,0.5)+not(mod(n,2))'", "-af", "adelay=500:all=1",
+           "-fps_mode", "vfr", "-c:v", "libx264", "-c:a", "aac", path)
+        self.recipe("vfr", [self.v("vfr", "clips/vfr.mp4", 0, 1)], canvas="source")
+        out = Path(self.studio("render", self.proj, "vfr", "--preview").stdout.strip())
+        v = probe(out)[0]["video"]
+        self.assertEqual((v["width"], v["height"]), (960, 720))
+        self.assertTrue(red(pixel(out, .42, .5, .5)))
+        self.assertTrue(blue(pixel(out, .55, .5, .5)))
+        self.assertLess(loudness(out, 0, .45), -60)
+        self.assertGreater(loudness(out, .55, .45), -40)
+
+    def test_unsupported_pq_fails_before_render_sample_or_replace(self):
+        path = self.proj / "clips" / "pq.mkv"
+        ff("-f", "lavfi", "-i", "color=gray:s=320x180:d=1,format=yuv420p10le,"
+           "setparams=color_primaries=bt2020:color_trc=smpte2084:colorspace=bt2020nc",
+           "-c:v", "ffv1", path)
+        self.recipe("pq", [self.v("pq", "clips/pq.mkv", 0, 1)], canvas="landscape")
+        old = self.proj / "work" / "old.mp4"
+        old.write_bytes(b"old")
+        for args in [("check", self.proj, "pq"), ("render", self.proj, "pq", "--output", old),
+                     ("sample", self.proj, "--clip", "clips/pq.mkv", "--output", old.with_suffix(".png"))]:
+            r = self.studio(*args, ok=False)
+            self.assertEqual(r.returncode, 2, r.stderr)
+            self.assertIn("PQ HDR", r.stderr)
+            self.assertIn("SDR BT.709 copy", r.stderr)
+        self.assertEqual(old.read_bytes(), b"old")
+        self.assertFalse(old.with_suffix(".png").exists())
+        with self.assertRaisesRegex(studio.RecipeError, "canvas"):
+            studio.normalize({"canvas": "typo", "layers": []})
 
     def test_hlg_phone_footage_is_tone_mapped_to_bt709(self):
         ff("-f", "lavfi", "-i", "color=c=gray:s=180x320:r=30:d=1", "-vf",
@@ -516,6 +817,8 @@ class StudioTest(unittest.TestCase):
         env = {k: v for k, v in os.environ.items() if k != "RAIL_SOURCE"}
         isolated = self.tmp / "studio.py"
         shutil.copyfile(STUDIO, isolated)
+        for name in ("history.py", "render_store.py", "layout.py", "provenance.py"):
+            shutil.copyfile(STUDIO.with_name(name), isolated.with_name(name))
         env["HOME"] = str(self.tmp)
         r = sp.run([sys.executable, str(isolated), "render", self.proj, "v1", "--preview"], capture_output=True,
                    text=True, cwd=self.root, env=env)
@@ -602,6 +905,18 @@ class StudioTest(unittest.TestCase):
              "in": 0.25, "fade_in": 1, "loop": True},
             {"id": "boom", "type": "sfx", "src": "music/song.mp3", "start": 3.2, "end": 3.6, "x": .5, "y": .5}],
             trim=[1, 4.5])
+
+    def test_compose_raw_takes_and_titles(self):
+        _, out = self.compose({"segments": [
+            {"clip": "clips/B.mp4", "title": "First"}, {"clip": "clips/A.mov", "start": 1, "title": "Second"}]})
+        recipe = json.loads(out.read_text())
+        self.assertEqual(recipe["canvas"], "source")
+        layers = recipe["layers"]
+        self.assertEqual([(l["start"], l["end"]) for l in layers], [(0, 2), (0, 2), (2, 4), (2, 4)])
+        self.assertEqual(layers[2]["in"], 1)
+        self.assertEqual(layers[3]["text"], "Second")
+        self.assertEqual(len(set(l["id"] for l in layers)), 4)
+        self.compose({"segments": [{"clip": "../bad.mov"}]}, name="invalid.json", ok=False)
 
     def test_compose_plays_v1_opening_then_v2_ending(self):
         self.two_versions()

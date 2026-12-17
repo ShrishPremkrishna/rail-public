@@ -4,12 +4,21 @@
 <key>CFBundleExecutable</key><string>rail</string>
 <key>CFBundleIdentifier</key><string>io.shrish.rail</string>
 <key>CFBundleIconFile</key><string>rail.icns</string>
-<key>CFBundleName</key><string>rail</string>
-<key>CFBundleDisplayName</key><string>rail</string>
+<key>CFBundleName</key><string>Rail</string>
+<key>CFBundleDisplayName</key><string>Rail</string>
 <key>CFBundleVersion</key><string>1</string>
-<key>CFBundleShortVersionString</key><string>0.1.0</string>
+<key>CFBundleShortVersionString</key><string>0.2.0</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>NSHighResolutionCapable</key><true/>
 <key>NSPrincipalClass</key><string>NSApplication</string>
+<key>NSDocumentsFolderUsageDescription</key><string>Rail keeps your projects and footage in the folder you chose.</string>
+<key>CFBundleDocumentTypes</key><array><dict>
+<key>CFBundleTypeName</key><string>Footage</string>
+<key>CFBundleTypeRole</key><string>Viewer</string>
+<key>LSHandlerRank</key><string>Alternate</string>
+<key>LSItemContentTypes</key><array>
+<string>public.movie</string><string>public.image</string><string>public.audio</string><string>public.folder</string>
+</array>
+</dict></array>
 </dict></plist>

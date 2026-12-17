@@ -113,15 +113,18 @@ def group(words, max_words):
 def render(text, w, h, font, y=Y):
     """A transparent WxH frame with the caption drawn on it."""
     draw = ImageDraw.Draw(Image.new("L", (1, 1)))
-    lines, line = [], ""
-    for word in text.split():  # wrap to 84% of the width
-        trial = f"{line} {word}".strip()
-        if line and draw.textlength(trial, font=font) > 0.84 * w:
-            lines.append(line)
-            line = word
-        else:
-            line = trial
-    lines.append(line)
+    lines = []
+    # Authored line breaks are part of a cue. Wrap each line to the safe width.
+    for row in text.splitlines():
+        line = ""
+        for word in row.split():
+            trial = f"{line} {word}".strip()
+            if line and draw.textlength(trial, font=font) > 0.84 * w:
+                lines.append(line)
+                line = word
+            else:
+                line = trial
+        lines.append(line)
     px = font.size
     asc, desc = font.getmetrics()
     lh = round(px * 1.2)

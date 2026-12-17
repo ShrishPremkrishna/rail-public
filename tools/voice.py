@@ -1,4 +1,4 @@
-"""Clean a voice take: high-pass, gentle stationary denoise, even loudness. Run it on every take.
+"""Clean a voice take: high-pass, gentle stationary denoise, even loudness. Use it when you want cleaned dialogue.
 
   python3 tools/voice.py SRC OUT.wav [--target -14] [--reduce 12] [--highpass 80] [--no-compress]
 
@@ -16,11 +16,19 @@ Steps (no adaptive leveling: the noise profile and gains are fixed for the whole
 Prints before/after loudness, true peak, loudness range and noise floor (quietest 10% of 50 ms windows).
 """
 import argparse
+import json
+import os
+import tempfile
 import re
 import shutil
 import subprocess as sp
 import sys
 from pathlib import Path
+
+if __package__:
+    from .provenance import digest, same_source, stamp, validate_voice, voice_record
+else:
+    from provenance import digest, same_source, stamp, validate_voice, voice_record
 
 try:
     import numpy as np
@@ -98,11 +106,33 @@ def main():
     p.add_argument("--highpass", type=float, default=80.0, help="high-pass Hz (default 80; 0 = off)")
     p.add_argument("--no-compress", action="store_true", help="skip the gentle compressor")
     p.add_argument("--peak", type=float, default=-1.5, help="peak ceiling, dBFS (default -1.5)")
+    reuse = p.add_mutually_exclusive_group()
+    reuse.add_argument("--reuse", action="store_true", help="reuse verified results and preserve user-edited files")
+    reuse.add_argument("--check", action="store_true", help="verify a generated track without writing anything")
     a = p.parse_args()
     if np is None:
         sys.exit("voice.py: numpy is missing. Run: python3 tools/setup.py env")
     if not a.source.is_file():
         p.error(f"{a.source} is not a file")
+    if a.output.is_symlink() or a.source.resolve() == a.output.resolve():
+        p.error("Choose a separate, local output file.")
+    settings = {k: getattr(a, k) for k in ("highpass", "target", "peak", "reduce", "no_compress")}
+    settings["tool"] = digest(Path(__file__))
+    try:
+        if a.check:
+            validate_voice(a.source, a.output, require_record=True)
+            return
+        receipt, old = voice_record(a.output)
+        prior_output = stamp(a.output) if a.output.exists() else None
+        if a.reuse and prior_output:
+            if not old or digest(a.output) != old.get("output"):
+                p.error(f"Preserved untracked or modified {a.output.name}. Choose another output.")
+            if same_source(a.source, old) and old.get("settings") == settings:
+                print(f"Reused verified dialogue at {a.output}")
+                return
+    except (ValueError, OSError) as e:
+        p.error(str(e))
+    source_stamp = stamp(a.source)
     if not shutil.which("ffmpeg"):
         sys.exit("voice.py: ffmpeg is missing (brew install ffmpeg)")
     raw = ff(["-v", "error", "-i", str(a.source), "-map", "0:a:0", "-ac", "1", "-ar", str(RATE),
@@ -131,8 +161,20 @@ def main():
             x = pipe(x, f"alimiter=limit={lim:.5f}:attack=3:release=60:level=0:latency=1")
     after = stats(x)
     a.output.parent.mkdir(parents=True, exist_ok=True)
-    ff(["-v", "error", "-y", "-f", "f32le", "-ar", str(RATE), "-ac", "1", "-i", "-",
-        "-c:a", "pcm_s24le", str(a.output)], x.astype("<f4").tobytes())
+    with tempfile.TemporaryDirectory(dir=a.output.parent) as tmp:
+        track, record = Path(tmp) / "clean.wav", Path(tmp) / "receipt"
+        ff(["-v", "error", "-y", "-f", "f32le", "-ar", str(RATE), "-ac", "1", "-i", "-",
+            "-c:a", "pcm_s24le", str(track)], x.astype("<f4").tobytes())
+        record.write_text(json.dumps({"schema": 1, "source": a.source.name, "stamp": source_stamp,
+                                      "sha256": digest(a.source), "settings": settings, "output": digest(track)}))
+        if stamp(a.source) != source_stamp or a.output.is_symlink() or (
+                stamp(a.output) if a.output.exists() else None) != prior_output:
+            p.error("Source or output changed during cleaning. Retry with the current media.")
+        if prior_output is None:
+            os.link(track, a.output)
+        else:
+            os.replace(track, a.output)
+        os.replace(record, receipt)
     print(f"{'':12}{'before':>9}{'after':>9}")
     for key, label, unit in [("lufs", "loudness", "LUFS"), ("peak", "true peak", "dBTP"),
                              ("lra", "range", "LU"), ("floor", "noise floor", "dBFS")]:

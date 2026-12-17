@@ -1,8 +1,8 @@
 import Darwin
 import Foundation
 
-/// Runs one child command (an agent CLI, python3, ffmpeg) as a process group that never
-/// outlives its work:
+/// One child command (an agent, python3, ffmpeg) in a process group that never outlives its work.
+/// `launch` keeps stdin open for a conversation. `run` sends one input and waits for the result.
 /// - the whole group (the command and everything it started) gets SIGTERM, then SIGKILL,
 ///   when the Swift task is cancelled or ends;
 /// - a tiny /bin/sh guard in the group kills it if Rail itself quits or crashes.
@@ -60,6 +60,26 @@ final class AgentChild: @unchecked Sendable {
   private var finished = false
   private var cancelled = false
 
+  private let writer = DispatchQueue(label: "rail.child.stdin")
+  private let drained = DispatchGroup()
+  private var stdin: Int32 = -1  // touched only on `writer`
+  private var wakeRead: Int32 = -1
+
+  /// Starts the command and leaves stdin open. `onLine` and `onExit` arrive on background threads,
+  /// every line before `onExit`.
+  static func launch(
+    executable: String, args: [String], env: [String: String], cwd: URL,
+    onErrorLine: (@Sendable (String) -> Void)? = nil,
+    onLine: @escaping @Sendable (String) -> Void,
+    onExit: @escaping @Sendable (Outcome) -> Void
+  ) throws -> AgentChild {
+    let child = AgentChild()
+    try child.start(
+      executable: executable, args: args, env: env, cwd: cwd,
+      onErrorLine: onErrorLine, onLine: onLine, done: onExit)
+    return child
+  }
+
   /// Runs `executable args` in `cwd` with `env`, writes `input` to stdin, and calls
   /// `onLine` for each stdout line on a background thread. Returns when the group is gone.
   static func run(
@@ -73,9 +93,11 @@ final class AgentChild: @unchecked Sendable {
       try await withCheckedThrowingContinuation { (cont: CheckedContinuation<Outcome, Error>) in
         do {
           try child.start(
-            executable: executable, args: args, env: env, cwd: cwd, input: input,
+            executable: executable, args: args, env: env, cwd: cwd,
             onErrorLine: onErrorLine, onLine: onLine
           ) { cont.resume(returning: $0) }
+          child.write(input)
+          child.closeInput()
         } catch {
           cont.resume(throwing: error)
         }
@@ -85,7 +107,34 @@ final class AgentChild: @unchecked Sendable {
     }
   }
 
-  private func cancel() {
+  /// Queued in order. Dropped once the command has stopped reading.
+  func write(_ data: Data) {
+    writer.async { [self] in
+      data.withUnsafeBytes { raw in
+        var off = 0
+        while stdin >= 0, off < raw.count {
+          guard Self.ready(stdin, events: Int16(POLLOUT), wake: wakeRead) else { return }
+          let n = Darwin.write(stdin, raw.baseAddress! + off, raw.count - off)
+          if n > 0 {
+            off += n
+          } else if n >= 0 || (errno != EINTR && errno != EAGAIN) {
+            return
+          }
+        }
+      }
+    }
+  }
+
+  func closeInput() {
+    writer.async { [self] in
+      guard stdin >= 0 else { return }
+      close(stdin)
+      stdin = -1
+      drained.leave()
+    }
+  }
+
+  func cancel() {
     lock.lock()
     cancelled = true
     let g = pgid
@@ -107,7 +156,7 @@ final class AgentChild: @unchecked Sendable {
   }
 
   private func start(
-    executable: String, args: [String], env: [String: String], cwd: URL, input: Data,
+    executable: String, args: [String], env: [String: String], cwd: URL,
     onErrorLine: (@Sendable (String) -> Void)?,
     onLine: @escaping @Sendable (String) -> Void,
     done: @escaping @Sendable (Outcome) -> Void
@@ -125,6 +174,16 @@ final class AgentChild: @unchecked Sendable {
       [inPipe[0], inPipe[1], outPipe[0], outPipe[1]].forEach { close($0) }
       throw Failure.spawn(executable, errno)
     }
+    // A thrown launch error must guarantee the agent never ran. Allocate the
+    // pipe that wakes readers before spawning, including on low-FD systems.
+    var wake: [Int32] = [0, 0]
+    guard pipe(&wake) == 0 else {
+      let code = errno
+      (inPipe + outPipe + errPipe).forEach { close($0) }
+      throw Failure.spawn(executable, code)
+    }
+    let wakeRead = wake[0]
+    let wakeWrite = wake[1]
 
     var actions: posix_spawn_file_actions_t?
     posix_spawn_file_actions_init(&actions)
@@ -166,6 +225,8 @@ final class AgentChild: @unchecked Sendable {
       close(inPipe[1])
       close(outPipe[0])
       close(errPipe[0])
+      close(wakeRead)
+      close(wakeWrite)
       throw Failure.spawn(executable, rc)
     }
 
@@ -178,42 +239,16 @@ final class AgentChild: @unchecked Sendable {
     Self.registryLock.unlock()
     if wasCancelled { stop(group: pid) }
 
-    let group = DispatchGroup()
-    // Written once the command's group is gone: tells the pipe threads to stop waiting, so a
-    // detached grandchild (its own session or group) still holding a pipe can't hang Rail.
-    var wake: [Int32] = [0, 0]
-    guard pipe(&wake) == 0 else {
-      stop(group: pid)
-      close(inPipe[1])
-      close(outPipe[0])
-      close(errPipe[0])
-      throw Failure.spawn(executable, errno)
-    }
-    let wakeRead = wake[0]
-    let wakeWrite = wake[1]
+    let group = drained
 
-    // stdin: write the prompt, then close. No SIGPIPE if the CLI exits early.
-    let inFD = inPipe[1]
-    _ = fcntl(inFD, F_SETNOSIGPIPE, 1)
-    _ = fcntl(inFD, F_SETFL, fcntl(inFD, F_GETFL) | O_NONBLOCK)
+    // No SIGPIPE if the command stops reading early.
+    _ = fcntl(inPipe[1], F_SETNOSIGPIPE, 1)
+    _ = fcntl(inPipe[1], F_SETFL, fcntl(inPipe[1], F_GETFL) | O_NONBLOCK)
     group.enter()
-    Thread.detachNewThread {
-      input.withUnsafeBytes { raw in
-        var off = 0
-        while off < raw.count {
-          guard Self.ready(inFD, events: Int16(POLLOUT), wake: wakeRead) else { break }
-          let n = write(inFD, raw.baseAddress! + off, raw.count - off)
-          if n > 0 {
-            off += n
-          } else if n < 0 && (errno == EINTR || errno == EAGAIN) {
-            continue
-          } else {
-            break
-          }
-        }
-      }
-      close(inFD)
-      group.leave()
+    let input = inPipe[1]
+    writer.async { [self] in
+      stdin = input
+      self.wakeRead = wakeRead
     }
 
     // stdout and stderr: split into lines; drop the rest of any line over 8 MB.
@@ -235,15 +270,16 @@ final class AgentChild: @unchecked Sendable {
           if n <= 0 { break }
           if isErr { tail.append(chunk[0..<n]) }
           if isErr && onErrorLine == nil { continue }
-          buffer.append(contentsOf: chunk[0..<n])
-          while let nl = buffer.firstIndex(where: { $0 == 10 || $0 == 13 }) {
-            let line = Data(buffer[buffer.startIndex..<nl])
-            buffer.removeSubrange(buffer.startIndex...nl)
-            if skipping {
+          // Only new bytes are searched. One line can hold a whole picture.
+          for piece in chunk[0..<n].split(
+            maxSplits: .max, omittingEmptySubsequences: false, whereSeparator: { $0 == 10 || $0 == 13 })
+          {
+            if piece.startIndex > 0 {
+              if !skipping { emit(buffer) }
               skipping = false
-              continue
+              buffer.removeAll(keepingCapacity: true)
             }
-            emit(line)
+            buffer.append(contentsOf: piece)
           }
           if buffer.count > 8 << 20 {
             buffer.removeAll()
@@ -262,13 +298,14 @@ final class AgentChild: @unchecked Sendable {
       while waitid(P_PID, id_t(pid), &info, WEXITED | WNOWAIT) != 0 && errno == EINTR {}
       // Stray background commands the CLI left behind; SIGKILL if they still hold the pipes.
       stop(group: pid)
+      closeInput()
       var status: Int32 = 0
       while waitpid(pid, &status, 0) < 0 && errno == EINTR {}
       // Output still buffered is drained normally; anything holding the pipes past the
       // grace period (stop() has SIGKILLed the group by then) is cut off.
       if group.wait(timeout: .now() + 6) == .timedOut {
         var byte: UInt8 = 1
-        _ = write(wakeWrite, &byte, 1)
+        _ = Darwin.write(wakeWrite, &byte, 1)
         group.wait()
       }
       close(wakeRead)
